@@ -1,0 +1,47 @@
+/* ==========================================================================
+   Vocabulary: stone-editorial
+   Sources: VUILD (#2) + CREATIVE CLASS (#4)
+   Best for: Strategy research, urban renewal, architecture concepts, decks
+   Rule: Warm stone canvas (#eae8e3) + charcoal ink + Noto Serif SC (400) for
+         display titles, pull-quotes, and focal section numerals.
+   ========================================================================== */
+@layer vocabulary {
+  :root[data-vocab="stone-editorial"] {
+    --font-editorial-title: var(--font-serif);
+
+    --surface-canvas: #eae8e3;
+    --surface-subtle: #f3f1ec;
+    --surface-elevated: #ffffff;
+    --surface-inverse: #232221;
+
+    --ink-primary: #232221;
+    --ink-secondary: #3f3f3d;
+    --ink-muted: #5e5d5b;
+    --ink-inverse: #eae8e3;
+
+    --hairline: rgba(136, 136, 136, 0.5);
+    --hairline-soft: rgba(136, 136, 136, 0.25);
+  }
+
+  :root[data-vocab="stone-editorial"][data-accent="mono"] {
+    --accent: #232221;
+    --accent-ink: #eae8e3;
+    --accent-soft: rgba(35, 34, 33, 0.07);
+    --accent-rule: #232221;
+    --accent-text: #232221;
+  }
+
+  :root[data-vocab="stone-editorial"][data-accent="surgical"] {
+    --accent: var(--accent-custom, #9e3a26);
+    --accent-ink: var(--accent-ink-custom, #ffffff);
+    --accent-soft: color-mix(in srgb, var(--accent-custom, #9e3a26) 10%, transparent);
+    --accent-rule: var(--accent-custom, #9e3a26);
+    --accent-text: var(--accent-text-custom, var(--accent-custom, #9e3a26));
+  }
+
+  :root[data-vocab="stone-editorial"] .sp-section-idx {
+    font-family: var(--font-serif);
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-regular);
+  }
+}

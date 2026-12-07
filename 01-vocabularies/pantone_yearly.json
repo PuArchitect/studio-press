@@ -1,0 +1,16 @@
+{
+  "year": 2027,
+  "name": "Aqua Splash",
+  "name_zh": "水光青",
+  "code": "PANTONE 14-4812",
+  "hex": "#85CED1",
+  "surface_ink": "#0F0E12",
+  "text_on_light": "#1B6B70",
+  "note": "每年年初仅需更新以上年度潘通字段；浅色主题会自动启用深墨字与加深文本伴生色保证可读性。",
+  "base_colors": [
+    { "id": "yellow", "label": "黄色", "hex": "#FFFF00", "surface_ink": "#0F0E12", "text_on_light": "#0F0E12" },
+    { "id": "green", "label": "绿色", "hex": "#01FF01", "surface_ink": "#0F0E12", "text_on_light": "#0B6E0B" },
+    { "id": "orange-red", "label": "橙红", "hex": "#EB4433", "surface_ink": "#FFFFFF", "text_on_light": "#C83223" },
+    { "id": "blue", "label": "蓝色", "hex": "#0530AD", "surface_ink": "#FFFFFF", "text_on_light": "#0530AD" }
+  ]
+}

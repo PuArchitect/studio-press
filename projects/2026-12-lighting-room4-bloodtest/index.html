@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-archetype="report" data-vocab="mono-grid" data-accent="mono" data-status-style="dot" data-radius="sharp" data-view="final">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>商业空间改造示例项目 · 四号房 VIP 包厢 — L3 照明物理仿真报告</title>
+  <link rel="stylesheet" href="../../01-vocabularies/dist/mono-grid.bundle.css" />
+  <style>
+    @layer components {
+      /* Report-scoped structural primitives (strict 0px, 300/400/500, >=13px, WCAG AA) */
+      .sp-report-header {
+        padding-top: var(--sp-6);
+        padding-bottom: var(--sp-6);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+      }
+
+      .sp-topbar-nav--6 {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+
+      .sp-topbar-nav--6 .sp-topbar-nav-item {
+        font-size: var(--fs-micro);
+        padding-inline: var(--sp-3);
+        text-transform: none;
+      }
+
+      .sp-title-band {
+        margin-top: var(--sp-6);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: var(--sp-5);
+      }
+
+      .sp-title-main {
+        max-width: 760px;
+      }
+
+      .sp-title-main h1 {
+        margin-top: var(--sp-2);
+        font-size: clamp(1.75rem, 2.8vw, 2.45rem);
+        font-weight: var(--fw-light);
+        line-height: 1.18;
+        letter-spacing: var(--ls-display);
+        color: var(--ink-primary);
+      }
+
+      .sp-title-sub {
+        margin-top: var(--sp-2);
+        font-size: var(--fs-sm);
+        color: var(--ink-secondary);
+        line-height: 1.6;
+      }
+
+      .sp-title-stamps {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--sp-2);
+      }
+
+      .sp-meta-strip {
+        margin-top: var(--sp-5);
+        display: grid;
+        grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.96fr) minmax(0, 0.92fr) minmax(0, 0.96fr) minmax(0, 1.24fr);
+        border-top: var(--rule-thin) solid var(--hairline);
+        border-bottom: var(--rule-thin) solid var(--hairline-soft);
+      }
+
+      .sp-meta-item {
+        padding: var(--sp-3) var(--sp-3);
+        border-right: var(--rule-thin) solid var(--hairline-soft);
+        min-width: 0;
+      }
+
+      .sp-meta-item:first-child {
+        padding-left: 0;
+      }
+
+      .sp-meta-item:last-child {
+        border-right: none;
+        padding-right: 0;
+      }
+
+      .sp-meta-k {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: var(--ink-muted);
+        letter-spacing: var(--ls-micro);
+      }
+
+      .sp-meta-v {
+        margin-top: 3px;
+        font-size: var(--fs-micro);
+        font-weight: var(--fw-medium);
+        color: var(--ink-primary);
+        line-height: 1.45;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sp-caption {
+        align-items: baseline;
+      }
+
+      .sp-caption > .mono {
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* Tighter vertical cadence suited for technical report readability & A4 pagination */
+      .sp-frame {
+        padding-block: var(--sp-7);
+      }
+
+      .sp-lead {
+        font-size: var(--fs-body);
+        color: var(--ink-secondary);
+        max-width: var(--measure-prose);
+      }
+
+      .sp-note-muted {
+        font-size: var(--fs-sm);
+        color: var(--ink-muted);
+        line-height: 1.62;
+      }
+
+      .sp-stack-sm > * + * { margin-top: var(--sp-3); }
+      .sp-stack-md > * + * { margin-top: var(--sp-5); }
+
+      /* Enforce >=13px floor on range metadata */
+      .sp-range-meta {
+        font-size: var(--fs-micro);
+      }
+
+      .sp-accent-line { stroke: var(--accent-text, var(--accent-rule)); }
+      .sp-accent-fill { fill: var(--accent-text, var(--accent-rule)); }
+
+      /* Diagnosis + Confidence Strip */
+      .sp-confidence-bar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-top: var(--rule-thin) solid var(--hairline);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+        background: var(--surface-subtle);
+      }
+
+      .sp-confidence-cell {
+        padding: var(--sp-3) var(--sp-4);
+        border-right: var(--rule-thin) solid var(--hairline-soft);
+      }
+
+      .sp-confidence-cell:last-child {
+        border-right: none;
+      }
+
+      /* Dimming Bar Gauge Cell */
+      .sp-dim-cell {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--sp-2);
+        white-space: nowrap;
+      }
+
+      .sp-dim-bar {
+        width: 56px;
+        height: 10px;
+        flex-shrink: 0;
+      }
+
+      .sp-dim-pct {
+        min-width: 38px;
+        text-align: right;
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-primary);
+      }
+
+      .sp-scene-tag {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 6px;
+        border: var(--rule-thin) solid var(--ink-primary);
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        font-weight: var(--fw-medium);
+        color: var(--ink-primary);
+      }
+
+      .sp-row-recommended td {
+        background: var(--surface-subtle);
+      }
+
+      /* Physics Self-Check 3-Column Strip */
+      .sp-check-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-top: var(--rule-thin) solid var(--hairline);
+        border-left: var(--rule-thin) solid var(--hairline);
+      }
+
+      .sp-check-cell {
+        padding: var(--sp-5);
+        border-right: var(--rule-thin) solid var(--hairline);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+        background: var(--surface-elevated);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: var(--sp-3);
+      }
+
+      .sp-check-val {
+        font-size: clamp(1.65rem, 2.4vw, 2.25rem);
+        font-weight: var(--fw-light);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: var(--ink-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sp-svg-host {
+        width: 100%;
+        height: auto;
+      }
+
+      .sp-disclaimer-box {
+        margin-top: var(--sp-4);
+        padding: var(--sp-3) var(--sp-4);
+        border-left: var(--rule-strong) solid var(--ink-primary);
+        background: var(--surface-subtle);
+        font-size: var(--fs-sm);
+        color: var(--ink-secondary);
+        line-height: 1.6;
+      }
+
+      .sp-disclaimer-label {
+        font-weight: var(--fw-medium);
+        color: var(--ink-primary);
+      }
+
+      @media screen and (max-width: 960px) {
+        .sp-topbar-nav--6 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .sp-meta-strip,
+        .sp-confidence-bar,
+        .sp-check-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .sp-meta-item,
+        .sp-confidence-cell {
+          padding-left: var(--sp-3);
+          border-bottom: var(--rule-thin) solid var(--hairline-soft);
+        }
+      }
+
+      @media screen and (max-width: 640px) {
+        .sp-topbar-nav--6,
+        .sp-meta-strip,
+        .sp-confidence-bar,
+        .sp-check-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    }
+
+    @layer print {
+      @media print {
+        .sp-topbar-nav,
+        .sp-chip-row[data-scene-tabs] {
+          display: none !important;
+        }
+
+        .sp-report-header {
+          padding-top: 0;
+          padding-bottom: 12px;
+        }
+
+        .sp-title-band {
+          margin-top: 12px;
+        }
+
+        .sp-title-main h1 {
+          font-size: 16.5pt;
+        }
+
+        .sp-meta-strip {
+          margin-top: 10px;
+          grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.96fr) minmax(0, 0.92fr) minmax(0, 0.96fr) minmax(0, 1.24fr);
+        }
+
+        .sp-meta-item,
+        .sp-confidence-cell {
+          padding: 6px 8px;
+        }
+
+        .sp-meta-k {
+          font-size: 7pt;
+        }
+
+        .sp-meta-v {
+          font-size: 7.4pt;
+        }
+
+        .sp-confidence-bar {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .sp-check-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .sp-check-cell {
+          padding: 10px;
+          gap: 6px;
+        }
+
+        .sp-check-val {
+          font-size: 15pt;
+        }
+
+        .sp-dim-cell {
+          gap: 3px;
+        }
+
+        .sp-dim-bar {
+          width: 26px;
+          height: 8px;
+        }
+
+        .sp-dim-pct {
+          min-width: 26px;
+          font-size: 7pt;
+        }
+
+        .sp-scene-tag {
+          font-size: 6.8pt;
+          padding: 0 4px;
+          margin-left: 4px;
+        }
+
+        .sp-badge,
+        .sp-stamp {
+          font-size: 7pt;
+          padding: 1px 5px;
+        }
+
+        .sp-frame {
+          padding-block: 12px;
+          break-inside: auto;
+          page-break-inside: auto;
+        }
+
+        .sp-check-grid,
+        .sp-confidence-bar,
+        .sp-meta-strip,
+        .sp-disclaimer-box,
+        .sp-evidence-foot {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="sp-page">
+
+    <!-- ===================================================================
+         REPORT HEADER BAR — Pure Monochrome Engineering Masthead
+         =================================================================== -->
+    <header class="sp-report-header" data-block-id="r4-masthead">
+      <nav class="sp-topbar" data-primitive="topbar-2tier@1.0" aria-label="报告章节导航">
+        <div class="sp-topbar-primary">
+          <span class="sp-brand">lighting simulation report</span>
+          <div class="sp-topbar-meta">
+            <span>L3 · 全 Radiance 物理仿真</span>
+            <span>run_20261202_101404_417b8a</span>
+          </div>
+        </div>
+        <div class="sp-topbar-nav sp-topbar-nav--6">
+          <a href="#sec-kpi" class="sp-topbar-nav-item is-active"><span>01 光学指标</span><span>↘</span></a>
+          <a href="#sec-diagnosis" class="sp-topbar-nav-item"><span>02 边界标定</span><span>↘</span></a>
+          <a href="#sec-figures" class="sp-topbar-nav-item"><span>03 平面图解</span><span>↘</span></a>
+          <a href="#sec-compliance" class="sp-topbar-nav-item"><span>04 双轨合规</span><span>↘</span></a>
+          <a href="#sec-dimming" class="sp-topbar-nav-item"><span>05 调光矩阵</span><span>↘</span></a>
+          <a href="#sec-physics" class="sp-topbar-nav-item"><span>06 物理自检</span><span>↘</span></a>
+        </div>
+      </nav>
+
+      <div class="sp-title-band">
+        <div class="sp-title-main">
+          <div class="sp-eyebrow">单室照明深化物理仿真与双轨合规校核 · STUDIO PRESS MONO-GRID</div>
+          <h1>商业空间改造示例项目 · 四号房 VIP 包厢</h1>
+          <p class="sp-title-sub">
+            基于 Radiance L3 全光线追踪仿真（<span class="mono">-ab 3</span>），完成 5 回路照度、心理氛围指数 <span class="mono">Feu</span>、双轨国标/日标合规核对与 5 场景 DMX 调光全流程验证。
+          </p>
+        </div>
+        <div class="sp-title-stamps">
+          <span class="sp-stamp">仿真与核对</span>
+          <span class="sp-stamp mono">L3 · RADIANCE</span>
+        </div>
+      </div>
+
+      <div class="sp-meta-strip">
+        <div class="sp-meta-item">
+          <div class="sp-meta-k">ROOM GEOMETRY</div>
+          <div class="sp-meta-v">5.50×3.70×2.85 m · 20.35 m²</div>
+        </div>
+        <div class="sp-meta-item">
+          <div class="sp-meta-k">CIRCUITS / POWER</div>
+          <div class="sp-meta-v">5 回路 (C1–C5) · 113 W</div>
+        </div>
+        <div class="sp-meta-item">
+          <div class="sp-meta-k">BENCHMARK SCENE</div>
+          <div class="sp-meta-v">迎宾全亮 · 100% 满载</div>
+        </div>
+        <div class="sp-meta-item">
+          <div class="sp-meta-k">WORKPLANE GRID</div>
+          <div class="sp-meta-v">h=0.75 m · 0.25 m 间距</div>
+        </div>
+        <div class="sp-meta-item">
+          <div class="sp-meta-k">RUN IDENTIFIER</div>
+          <div class="sp-meta-v mono">run_20261202_101404_417b8a</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         SECTION 01 — VUILD Borderless Hairline KPI Band + Bullet-Range Gauges
+         =================================================================== -->
+    <section id="sec-kpi" class="sp-frame" data-frame="01" data-chapter="01. 核心光学指标" data-frame-title="核心光学指标总览与目标区间标尺">
+      <div class="sp-section-head">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">01</span>
+          <span class="sp-section-title">核心光学指标总览与目标区间标尺</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>VUILD Borderless KPI Band</span>
+          <span class="sp-stamp" data-active-scene-label>基准态：迎宾全亮</span>
+        </div>
+      </div>
+
+      <div class="sp-stack-md">
+        <div class="sp-screen-only" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;" data-block-id="r4-scene-switch">
+          <div class="sp-chip-row" data-scene-tabs role="tablist" aria-label="照明场景切换">
+            <button type="button" class="sp-chip is-active" data-scene="welcome">S01 迎宾全亮（基准）</button>
+            <button type="button" class="sp-chip" data-scene="tasting">S02 私密品鉴（推荐默认）</button>
+            <button type="button" class="sp-chip" data-scene="solitude">S03 深夜独处</button>
+            <button type="button" class="sp-chip" data-scene="cinema">S04 私人观影</button>
+            <button type="button" class="sp-chip" data-scene="cleaning">S05 清洁验收</button>
+          </div>
+          <span class="sp-note-muted mono">点击切换场景实时预览区间指针</span>
+        </div>
+
+        <div class="sp-kpi-band" data-block-id="r4-kpi-band" data-primitive="kpi-range-band@1.0">
+          <!-- KPI 1: E_av -->
+          <div class="sp-kpi-cell">
+            <div class="sp-kpi-top">
+              <div>
+                <div class="sp-kpi-label">工作面平均照度 E_av</div>
+                <div class="sp-kpi-sub" data-kpi-sub="eav">活动区 142.9 · Min 8.0 lx</div>
+              </div>
+              <span class="sp-badge sp-badge--pass" data-kpi-badge="eav">PASS</span>
+            </div>
+            <div class="sp-kpi-val" data-kpi-val="eav">120.7<span class="sp-unit">lx</span></div>
+            <div class="sp-range-gauge">
+              <svg viewBox="0 0 180 14" width="100%" height="14" role="img" aria-label="E_av 目标区间 75 至 150 lx">
+                <line x1="0" y1="7" x2="180" y2="7" stroke="#b2b2b2" stroke-width="1" />
+                <rect x="68" y="3" width="67" height="8" fill="#0f0e12" fill-opacity="0.14" />
+                <line x1="109" y1="0" x2="109" y2="14" class="sp-accent-line" stroke-width="2" data-gauge-pin="eav" />
+              </svg>
+              <div class="sp-range-meta"><span>0</span><span>目标 75–150 lx</span><span>200</span></div>
+            </div>
+          </div>
+
+          <!-- KPI 2: Feu -->
+          <div class="sp-kpi-cell">
+            <div class="sp-kpi-top">
+              <div>
+                <div class="sp-kpi-label">心理照度氛围指数 Feu</div>
+                <div class="sp-kpi-sub" data-kpi-sub="feu">L_g 8.04 cd/m² · 暗调目标</div>
+              </div>
+              <span class="sp-badge sp-badge--fail" data-kpi-badge="feu">FAIL</span>
+            </div>
+            <div class="sp-kpi-val" data-kpi-val="feu">6.45<span class="sp-unit">Feu</span></div>
+            <div class="sp-range-gauge">
+              <svg viewBox="0 0 180 14" width="100%" height="14" role="img" aria-label="Feu 目标区间 1.8 至 4.3">
+                <line x1="0" y1="7" x2="180" y2="7" stroke="#b2b2b2" stroke-width="1" />
+                <rect x="41" y="3" width="56" height="8" fill="#0f0e12" fill-opacity="0.14" />
+                <line x1="145" y1="0" x2="145" y2="14" class="sp-accent-line" stroke-width="2" data-gauge-pin="feu" />
+              </svg>
+              <div class="sp-range-meta"><span>0</span><span>目标 1.8–4.3</span><span>8.0</span></div>
+            </div>
+          </div>
+
+          <!-- KPI 3: U0 -->
+          <div class="sp-kpi-cell">
+            <div class="sp-kpi-top">
+              <div>
+                <div class="sp-kpi-label">照度均匀度 U0</div>
+                <div class="sp-kpi-sub" data-kpi-sub="u0">活动区 U0 0.07 · 明暗比 9.4:1</div>
+              </div>
+              <span class="sp-badge sp-badge--warn" data-kpi-badge="u0">WARN</span>
+            </div>
+            <div class="sp-kpi-val" data-kpi-val="u0">0.09<span class="sp-unit">ratio</span></div>
+            <div class="sp-range-gauge">
+              <svg viewBox="0 0 180 14" width="100%" height="14" role="img" aria-label="均匀度 U0 对比">
+                <line x1="0" y1="7" x2="180" y2="7" stroke="#b2b2b2" stroke-width="1" />
+                <rect x="30" y="3" width="60" height="8" fill="#0f0e12" fill-opacity="0.14" />
+                <line x1="27" y1="0" x2="27" y2="14" class="sp-accent-line" stroke-width="2" data-gauge-pin="u0" />
+              </svg>
+              <div class="sp-range-meta"><span>0</span><span>戏剧明暗比 ≥8:1</span><span>0.60</span></div>
+            </div>
+          </div>
+
+          <!-- KPI 4: LPD -->
+          <div class="sp-kpi-cell">
+            <div class="sp-kpi-top">
+              <div>
+                <div class="sp-kpi-label">照明功率密度 LPD</div>
+                <div class="sp-kpi-sub" data-kpi-sub="lpd">113.0 W / 20.35 m²</div>
+              </div>
+              <span class="sp-badge sp-badge--pass" data-kpi-badge="lpd">PASS</span>
+            </div>
+            <div class="sp-kpi-val" data-kpi-val="lpd">5.55<span class="sp-unit">W/m²</span></div>
+            <div class="sp-range-gauge">
+              <svg viewBox="0 0 180 14" width="100%" height="14" role="img" aria-label="LPD 对比国标限值 8.0 W/m²">
+                <line x1="0" y1="7" x2="180" y2="7" stroke="#b2b2b2" stroke-width="1" />
+                <rect x="0" y="3" width="120" height="8" fill="#0f0e12" fill-opacity="0.14" />
+                <line x1="83" y1="0" x2="83" y2="14" class="sp-accent-line" stroke-width="2" data-gauge-pin="lpd" />
+              </svg>
+              <div class="sp-range-meta"><span>0</span><span>GB 限值 ≤8.0</span><span>12.0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 02 — Experience Diagnosis & Optical Boundary Conditions (M1-M6)
+         =================================================================== -->
+    <section id="sec-diagnosis" class="sp-frame" data-frame="02" data-chapter="02. 体验诊断" data-frame-title="体验诊断与光学边界条件标定">
+      <div class="sp-section-head">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">02</span>
+          <span class="sp-section-title">光环境体验诊断与光学边界条件（M1–M6 材质标定）</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>Optical Boundary Calibration</span>
+          <span class="sp-stamp mono">±15–20% 置信边界</span>
+        </div>
+      </div>
+
+      <div class="sp-stack-md">
+        <div class="sp-grid-2" data-block-id="r4-diagnosis-prose">
+          <div class="sp-stack-sm">
+            <div class="sp-eyebrow">核心光环境诊断 · FULL-ON vs TARGET LOUNGE</div>
+            <p class="sp-lead">
+              在「迎宾全亮」基准态下，房间四工作面均值 <span class="num">120.7 lx</span> 满足接待照度基线，但心理照度指数达 <span class="num">Feu 6.45</span>（超出暗调休闲包厢推荐上限 <span class="num">4.30</span> 约 <span class="num">50%</span>）。其物理成因并非功率超标，而是 <span class="mono">C1</span> 周边灯槽满载推高了哑光天花（<span class="mono">M1</span>）与上墙面的漫反射基础亮度，削弱了暗调包厢应有的围合静谧感。
+            </p>
+          </div>
+          <div class="sp-stack-sm">
+            <div class="sp-eyebrow">明暗对比与光学策略 · FOCAL HIERARCHY</div>
+            <p class="sp-note-muted">
+              与此同时，<span class="mono">C2/C3</span> 窄角防眩射灯在石材茶几（<span class="mono">M6</span>）与沙发区建立了 <span class="num">9.4 : 1</span> 的焦点明暗比，<span class="mono">U0 = 0.09</span> 体现的是有意识的剧场式光影聚落，而非布灯缺失。工程对策应维持现有 5 回路硬装配置，通过 DMX 将 <span class="mono">C1</span> 降至 <span class="num">35%</span> 形成默认品鉴态，即可将 <span class="mono">Feu</span> 精准拉回 <span class="num">3.40</span>。
+            </p>
+          </div>
+        </div>
+
+        <div class="sp-table-wrap" data-block-id="r4-materials-table">
+          <table class="sp-table" data-primitive="table-horizontal@1.0">
+            <thead>
+              <tr>
+                <th style="white-space:nowrap;">材质编号</th>
+                <th>界面名称与饰面定义</th>
+                <th class="num">漫反射率 ρ</th>
+                <th class="num">镜面分量</th>
+                <th class="num">粗糙度</th>
+                <th>标定依据</th>
+                <th>光学敏感度说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">M1</td>
+                <td>天花哑光深灰涂料</td>
+                <td class="num">0.35</td>
+                <td class="num">0.01</td>
+                <td class="num">0.25</td>
+                <td>实测色卡换算</td>
+                <td>中 · 承接 C1 间接灯槽一次漫反射</td>
+              </tr>
+              <tr>
+                <td class="mono">M2</td>
+                <td>北向深色岩板主视觉墙</td>
+                <td class="num">0.18</td>
+                <td class="num">0.06</td>
+                <td class="num">0.12</td>
+                <td>厂商光学样册</td>
+                <td>高 · 决定视场垂直亮度 L_g 与空间进深</td>
+              </tr>
+              <tr>
+                <td class="mono">M3</td>
+                <td>深胡桃木护墙板与陈列展示柜</td>
+                <td class="num">0.14</td>
+                <td class="num">0.04</td>
+                <td class="num">0.18</td>
+                <td>实验室同类样本</td>
+                <td>中 · 东西侧界面吸光缓冲，收束多余溢散光</td>
+              </tr>
+              <tr data-block-id="r4-m4-gap-row">
+                <td class="mono">M4</td>
+                <td>烟熏橡木实木地板</td>
+                <td class="num">0.22</td>
+                <td class="num">0.05</td>
+                <td class="num">0.20</td>
+                <td data-flag="gap" data-flag-label="缺口 GAP" data-flag-note="待补 M4 烟熏橡木实木地板大货样板实测反射率，当前暂按 ρ=0.22 估算">同类均布暂估（待补样板）</td>
+                <td>中 · 影响下半球二次反弹与 UGR 背景亮度</td>
+              </tr>
+              <tr>
+                <td class="mono">M5</td>
+                <td>头层深棕皮革 L 型沙发</td>
+                <td class="num">0.09</td>
+                <td class="num">0.08</td>
+                <td class="num">0.15</td>
+                <td>实测皮样反光</td>
+                <td>低 · 需防 C3 射灯入射角产生局部光泽眩光</td>
+              </tr>
+              <tr>
+                <td class="mono">M6</td>
+                <td>哑光深灰玄武岩茶几面</td>
+                <td class="num">0.16</td>
+                <td class="num">0.03</td>
+                <td class="num">0.22</td>
+                <td>样板测色仪读数</td>
+                <td>高 · 核心品鉴与会客工作面（h = 0.75 m 锚点）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sp-confidence-bar" data-block-id="r4-confidence-declaration">
+          <div class="sp-confidence-cell">
+            <div class="sp-meta-k">SIMULATION ACCURACY</div>
+            <div class="sp-meta-v num">±15–20% 现场置信区间</div>
+          </div>
+          <div class="sp-confidence-cell">
+            <div class="sp-meta-k">MAINTENANCE FACTOR</div>
+            <div class="sp-meta-v num">MF = 0.80（常规清洁周期）</div>
+          </div>
+          <div class="sp-confidence-cell">
+            <div class="sp-meta-k">RADIANCE PARAMETERS</div>
+            <div class="sp-meta-v mono">-ab 3 -aa 0.1 -ad 2048</div>
+          </div>
+          <div class="sp-confidence-cell">
+            <div class="sp-meta-k">COLOR TEMPERATURE</div>
+            <div class="sp-meta-v num">2700 K 主光 / 2400 K 柜内</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 03 — Schematic Lighting Plan & Scene Luminance Comparison SVG
+         =================================================================== -->
+    <section id="sec-figures" class="sp-frame" data-frame="03" data-chapter="03. 场景平面图" data-frame-title="建筑照明平面与场景亮度对照图解">
+      <div class="sp-section-head">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">03</span>
+          <span class="sp-section-title">建筑照明平面布灯图解与场景氛围对比</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>Zero Duplicate Inner Titles (AP-07)</span>
+          <span class="mono">PURE INLINE SVG</span>
+        </div>
+      </div>
+
+      <div class="sp-grid-asymmetric" style="grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);">
+        <!-- FIG 01: Monochrome Architectural Room Plan -->
+        <figure class="sp-figure" data-block-id="r4-fig-plan" data-primitive="figure-svg@1.0">
+          <svg class="sp-svg-host" viewBox="0 0 640 424" role="img" aria-label="房间四 5.50 米乘 3.70 米五回路照明平面示意图">
+            <!-- Architectural dimension lines -->
+            <line x1="96" y1="24" x2="536" y2="24" stroke="#595959" stroke-width="0.8" />
+            <line x1="96" y1="18" x2="96" y2="30" stroke="#595959" stroke-width="0.8" />
+            <line x1="536" y1="18" x2="536" y2="30" stroke="#595959" stroke-width="0.8" />
+            <rect x="272" y="12" width="88" height="20" fill="#ffffff" />
+            <text x="316" y="27" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">5500 mm</text>
+
+            <line x1="68" y1="44" x2="68" y2="340" stroke="#595959" stroke-width="0.8" />
+            <line x1="62" y1="44" x2="74" y2="44" stroke="#595959" stroke-width="0.8" />
+            <line x1="62" y1="340" x2="74" y2="340" stroke="#595959" stroke-width="0.8" />
+            <text x="48" y="192" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12" transform="rotate(-90 48 192)">3700 mm</text>
+
+            <!-- Subtle structural module ticks (1m grid) -->
+            <line x1="176" y1="44" x2="176" y2="340" stroke="#e2e2e2" stroke-width="0.6" />
+            <line x1="256" y1="44" x2="256" y2="340" stroke="#e2e2e2" stroke-width="0.6" />
+            <line x1="336" y1="44" x2="336" y2="340" stroke="#e2e2e2" stroke-width="0.6" />
+            <line x1="416" y1="44" x2="416" y2="340" stroke="#e2e2e2" stroke-width="0.6" />
+            <line x1="496" y1="44" x2="496" y2="340" stroke="#e2e2e2" stroke-width="0.6" />
+            <line x1="96" y1="124" x2="536" y2="124" stroke="#e2e2e2" stroke-width="0.6" />
+            <line x1="96" y1="204" x2="536" y2="204" stroke="#e2e2e2" stroke-width="0.6" />
+            <line x1="96" y1="284" x2="536" y2="284" stroke="#e2e2e2" stroke-width="0.6" />
+
+            <!-- Room shell walls -->
+            <rect x="96" y="44" width="440" height="296" fill="none" stroke="#0f0e12" stroke-width="2" />
+
+            <!-- M2 North Sintered Stone Feature Wall -->
+            <rect x="96" y="44" width="440" height="8" fill="#0f0e12" />
+
+            <!-- M3 East Humidor Cabinet -->
+            <rect x="488" y="76" width="48" height="232" fill="#f5f5f5" stroke="#595959" stroke-width="1" />
+            <line x1="488" y1="152" x2="536" y2="152" stroke="#b2b2b2" stroke-width="0.8" />
+            <line x1="488" y1="230" x2="536" y2="230" stroke="#b2b2b2" stroke-width="0.8" />
+            <text x="512" y="186" text-anchor="middle" font-size="13" fill="#0f0e12">M3</text>
+            <text x="512" y="204" text-anchor="middle" font-size="13" fill="#595959">陈列柜</text>
+
+            <!-- M5 L-Shaped Leather Sofa -->
+            <polygon points="122,126 176,126 176,226 356,226 356,278 122,278" fill="#f5f5f5" stroke="#595959" stroke-width="1" />
+            <text x="242" y="258" text-anchor="middle" font-size="13" fill="#3f3f46">M5 皮革沙发区</text>
+
+            <!-- M6 Honed Basalt Coffee Table -->
+            <rect x="214" y="132" width="166" height="68" fill="#ffffff" stroke="#0f0e12" stroke-width="1.2" />
+            <text x="297" y="191" text-anchor="middle" font-size="13" fill="#595959">M6 石材茶几</text>
+
+            <!-- Entrance Door Swing (South-West) -->
+            <line x1="112" y1="340" x2="170" y2="340" stroke="#ffffff" stroke-width="3" />
+            <line x1="112" y1="340" x2="112" y2="288" stroke="#0f0e12" stroke-width="1.2" />
+            <path d="M 112 288 A 52 52 0 0 1 164 340" fill="none" stroke="#595959" stroke-width="0.9" stroke-dasharray="3 3" />
+            <text x="150" y="328" font-size="13" fill="#595959">入口</text>
+
+            <!-- C1 Perimeter Cove (Dashed Inset Line, stops cleanly clear of M3 humidor) -->
+            <rect x="108" y="58" width="370" height="270" fill="none" stroke="#595959" stroke-width="1.4" stroke-dasharray="7 5" />
+            <text x="118" y="77" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">C1</text>
+
+            <!-- M2 Label placed cleanly below C1 dashed line with white backdrop -->
+            <rect x="218" y="62" width="158" height="19" fill="#ffffff" />
+            <text x="297" y="76" text-anchor="middle" font-size="13" fill="#3f3f46">M2 北向岩板主视觉墙</text>
+
+            <!-- C4 North Wall Washers (x3) -->
+            <g fill="#ffffff" stroke="#0f0e12" stroke-width="1.2">
+              <rect x="184" y="92" width="12" height="12" />
+              <line x1="190" y1="92" x2="190" y2="84" />
+              <rect x="291" y="92" width="12" height="12" />
+              <line x1="297" y1="92" x2="297" y2="84" />
+              <rect x="398" y="92" width="12" height="12" />
+              <line x1="404" y1="92" x2="404" y2="84" />
+            </g>
+            <text x="422" y="103" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">C4 ×3</text>
+
+            <!-- C2 Narrow-Beam Table Spots (x3) -->
+            <g>
+              <circle cx="242" cy="158" r="6" fill="#0f0e12" />
+              <line x1="232" y1="158" x2="252" y2="158" stroke="#0f0e12" stroke-width="1" />
+              <circle cx="297" cy="158" r="6" fill="#0f0e12" />
+              <line x1="287" y1="158" x2="307" y2="158" stroke="#0f0e12" stroke-width="1" />
+              <circle cx="352" cy="158" r="6" fill="#0f0e12" />
+              <line x1="342" y1="158" x2="362" y2="158" stroke="#0f0e12" stroke-width="1" />
+            </g>
+            <text x="386" y="163" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">C2 ×3</text>
+
+            <!-- C3 Reading Downlights (x2) -->
+            <g fill="#ffffff" stroke="#0f0e12" stroke-width="1.2">
+              <circle cx="149" cy="186" r="7" />
+              <circle cx="149" cy="186" r="2.5" fill="#0f0e12" />
+              <circle cx="297" cy="298" r="7" />
+              <circle cx="297" cy="298" r="2.5" fill="#0f0e12" />
+            </g>
+            <text x="149" y="211" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">C3</text>
+            <text x="326" y="303" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">C3</text>
+
+            <!-- C5 Humidor & Accent Lamps (x2 Diamonds) -->
+            <g fill="#ffffff" stroke="#0f0e12" stroke-width="1.3">
+              <polygon points="460,126 468,134 460,142 452,134" />
+              <polygon points="460,242 468,250 460,258 452,250" />
+            </g>
+            <text x="414" y="196" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">C5 ×2</text>
+
+            <!-- Bottom Scale Bar (160px = 2.00m) & Monochrome Legend -->
+            <line x1="20" y1="358" x2="620" y2="358" stroke="#e2e2e2" stroke-width="1" />
+
+            <!-- Scale Bar -->
+            <rect x="24" y="376" width="80" height="6" fill="#0f0e12" stroke="#0f0e12" stroke-width="0.8" />
+            <rect x="104" y="376" width="80" height="6" fill="#ffffff" stroke="#0f0e12" stroke-width="0.8" />
+            <text x="24" y="402" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">0</text>
+            <text x="104" y="402" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">1 m</text>
+            <text x="184" y="402" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">2 m</text>
+
+            <!-- Legend Row 1 -->
+            <line x1="224" y1="379" x2="246" y2="379" stroke="#595959" stroke-width="1.5" stroke-dasharray="5 3" />
+            <text x="254" y="384" font-size="13" fill="#3f3f46">C1 周边灯槽</text>
+
+            <circle cx="372" cy="379" r="5" fill="#0f0e12" />
+            <text x="384" y="384" font-size="13" fill="#3f3f46">C2 15° 窄射</text>
+
+            <circle cx="496" cy="379" r="6" fill="#ffffff" stroke="#0f0e12" stroke-width="1.2" />
+            <circle cx="496" cy="379" r="2" fill="#0f0e12" />
+            <text x="509" y="384" font-size="13" fill="#3f3f46">C3 阅读筒灯</text>
+
+            <!-- Legend Row 2 -->
+            <rect x="229" y="399" width="10" height="10" fill="#ffffff" stroke="#0f0e12" stroke-width="1.2" />
+            <text x="254" y="409" font-size="13" fill="#3f3f46">C4 岩板洗墙</text>
+
+            <polygon points="372,398 378,404 372,410 366,404" fill="#ffffff" stroke="#0f0e12" stroke-width="1.2" />
+            <text x="384" y="409" font-size="13" fill="#3f3f46">C5 柜内与重点微光</text>
+          </svg>
+          <figcaption class="sp-caption">
+            <span>FIG 01 · 四号房 VIP 包厢 5 回路照明布灯平面与功能区位示意</span>
+            <span class="mono">SCALE 1:50 · H=2.85 m</span>
+          </figcaption>
+        </figure>
+
+        <!-- FIG 02: Scene Feu & Illuminance Comparison Chart (Matches studio-press.mplstyle) -->
+        <figure class="sp-figure" data-block-id="r4-fig-feu-chart" data-primitive="figure-svg@1.0">
+          <svg class="sp-svg-host" viewBox="0 0 540 424" role="img" aria-label="五场景心理照度指数 Feu 与目标区间对照图">
+            <!-- Horizontal gridlines only (#e2e2e2) -->
+            <line x1="60" y1="46" x2="516" y2="46" stroke="#e2e2e2" stroke-width="0.8" />
+            <line x1="60" y1="114" x2="516" y2="114" stroke="#e2e2e2" stroke-width="0.8" />
+            <line x1="60" y1="181" x2="516" y2="181" stroke="#e2e2e2" stroke-width="0.8" />
+            <line x1="60" y1="249" x2="516" y2="249" stroke="#e2e2e2" stroke-width="0.8" />
+
+            <!-- Target Feu Band (1.80 to 4.30 -> y=171 to y=255) -->
+            <rect x="60" y="171" width="456" height="84" fill="#0f0e12" fill-opacity="0.06" />
+            <line x1="60" y1="171" x2="516" y2="171" stroke="#595959" stroke-width="1" stroke-dasharray="4 4" />
+            <line x1="60" y1="255" x2="516" y2="255" stroke="#595959" stroke-width="1" stroke-dasharray="4 4" />
+
+            <!-- Left & Bottom Hairline Spines (#b2b2b2, 0.8) -->
+            <line x1="60" y1="46" x2="60" y2="316" stroke="#b2b2b2" stroke-width="1" />
+            <line x1="60" y1="316" x2="516" y2="316" stroke="#b2b2b2" stroke-width="1" />
+
+            <!-- Y-Axis Ticks (0 to 8.0 Feu, 33.75px per Feu) -->
+            <text x="50" y="51" text-anchor="end" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">8.0</text>
+            <text x="50" y="119" text-anchor="end" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">6.0</text>
+            <text x="50" y="186" text-anchor="end" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">4.0</text>
+            <text x="50" y="254" text-anchor="end" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">2.0</text>
+            <text x="50" y="321" text-anchor="end" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">0.0</text>
+            <text x="18" y="32" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">Feu</text>
+
+            <!-- Bar 1: S01 Welcome 6.45 (y=98, h=218) -->
+            <rect x="86" y="98" width="48" height="218" fill="#8c8c8c" />
+            <text x="110" y="90" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">6.45</text>
+
+            <!-- Bar 2: S02 Tasting 3.40 (y=201, h=115) — Recommended Default -->
+            <rect x="176" y="201" width="48" height="115" fill="#0f0e12" />
+            <text x="200" y="193" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">3.40</text>
+
+            <!-- Bar 3: S03 Solitude 2.42 (y=234, h=82) -->
+            <rect x="266" y="234" width="48" height="82" fill="#595959" />
+            <text x="290" y="226" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">2.42</text>
+
+            <!-- Bar 4: S04 Cinema 1.85 (y=254, h=62) -->
+            <rect x="356" y="254" width="48" height="62" fill="#595959" />
+            <text x="380" y="246" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">1.85</text>
+
+            <!-- Bar 5: S05 Cleaning 6.18 (y=107, h=209) -->
+            <rect x="446" y="107" width="48" height="209" fill="#b2b2b2" />
+            <text x="470" y="99" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">6.18</text>
+
+            <!-- Target Band Label (drawn after bars, centered cleanly in open space above Bars 2-4) -->
+            <rect x="210" y="147" width="160" height="20" fill="#ffffff" />
+            <text x="290" y="162" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#3f3f46">目标带 1.8–4.3 Feu</text>
+
+            <!-- X-Axis Labels + E_av Reference -->
+            <text x="110" y="340" text-anchor="middle" font-size="13" fill="#0f0e12">迎宾全亮</text>
+            <text x="110" y="359" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">120.7 lx</text>
+
+            <text x="200" y="340" text-anchor="middle" font-size="13" fill="#0f0e12">私密品鉴</text>
+            <text x="200" y="359" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#0f0e12">79.4 lx</text>
+
+            <text x="290" y="340" text-anchor="middle" font-size="13" fill="#0f0e12">深夜独处</text>
+            <text x="290" y="359" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">51.8 lx</text>
+
+            <text x="380" y="340" text-anchor="middle" font-size="13" fill="#0f0e12">私人观影</text>
+            <text x="380" y="359" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">21.6 lx</text>
+
+            <text x="470" y="340" text-anchor="middle" font-size="13" fill="#0f0e12">清洁验收</text>
+            <text x="470" y="359" text-anchor="middle" font-family="Noto Sans Mono, monospace" font-size="13" fill="#595959">116.2 lx</text>
+
+            <!-- Monochrome Legend -->
+            <line x1="20" y1="378" x2="520" y2="378" stroke="#e2e2e2" stroke-width="1" />
+            <rect x="60" y="394" width="12" height="12" fill="#0f0e12" />
+            <text x="78" y="405" font-size="13" fill="#3f3f46">推荐默认（达标）</text>
+            <rect x="216" y="394" width="12" height="12" fill="#595959" />
+            <text x="234" y="405" font-size="13" fill="#3f3f46">达标暗调场景</text>
+            <rect x="352" y="394" width="12" height="12" fill="#8c8c8c" />
+            <text x="370" y="405" font-size="13" fill="#3f3f46">全亮/验收超上限</text>
+          </svg>
+          <figcaption class="sp-caption">
+            <span>FIG 02 · 五场景心理照度 Feu 落位与平均照度对照</span>
+            <span class="mono">SOURCE: Radiance L3</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 04 — Dual-Track Compliance Table + Epistemic Split
+         =================================================================== -->
+    <section id="sec-compliance" class="sp-frame" data-frame="04" data-chapter="04. 合规核对" data-frame-title="双轨规范合规校核矩阵与认知分层">
+      <div class="sp-section-head">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">04</span>
+          <span class="sp-section-title">双轨规范合规校核矩阵与「设计判断 / 解释边界」</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>JIS Z 9125 / IEIJ × GB/T 50034-2024</span>
+          <span class="sp-stamp">双轨校核</span>
+        </div>
+      </div>
+
+      <div class="sp-stack-md">
+        <div class="sp-table-wrap" data-block-id="r4-compliance-table">
+          <table class="sp-table" data-primitive="table-horizontal@1.0">
+            <thead>
+              <tr>
+                <th>规范依据</th>
+                <th>校核指标</th>
+                <th class="num">标准限值 / 目标</th>
+                <th class="num">仿真读数</th>
+                <th>判定</th>
+                <th>工程解释与处理策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="sp-rowgroup">
+                <td colspan="6">TRACK A · 日本 JIS Z 9125 / IEIJ 主基准（体验氛围与空间层次目标）</td>
+              </tr>
+              <tr>
+                <td>IEIJ · 酒吧休闲</td>
+                <td>心理照度氛围指数 Feu</td>
+                <td class="num">1.80 – 4.30</td>
+                <td class="num">6.45</td>
+                <td><span class="sp-badge sp-badge--fail">FAIL</span></td>
+                <td>迎宾全亮态偏亮；设为「私密品鉴」默认预设后回落至 3.40（PASS）</td>
+              </tr>
+              <tr>
+                <td>JIS Z 9125</td>
+                <td>工作面平均照度 E_av</td>
+                <td class="num">75.0 – 150.0 lx</td>
+                <td class="num">120.7 lx</td>
+                <td><span class="sp-badge sp-badge--pass">PASS</span></td>
+                <td>活动区均值 142.9 lx，兼顾迎宾接待与私密品鉴需求</td>
+              </tr>
+              <tr>
+                <td>AIJ · 视觉层次</td>
+                <td>重点与环境照度比</td>
+                <td class="num">≥ 8.0 : 1</td>
+                <td class="num">9.4 : 1</td>
+                <td><span class="sp-badge sp-badge--pass">PASS</span></td>
+                <td>C2 15° 窄光束射灯主导石材茶几焦点，明暗层级鲜明</td>
+              </tr>
+              <tr>
+                <td>IEIJ · 垂直亮度</td>
+                <td>主视觉墙面平均亮度 L_g</td>
+                <td class="num">4.00 – 15.00 cd/m²</td>
+                <td class="num">8.04 cd/m²</td>
+                <td><span class="sp-badge sp-badge--pass">PASS</span></td>
+                <td>C4 洗墙勾勒 M2 岩板竖向肌理，避免暗色包厢闭塞感</td>
+              </tr>
+              <tr class="sp-rowgroup">
+                <td colspan="6">TRACK B · 中国 GB/T 50034-2024 &amp; GB 55015-2021 强制校核项</td>
+              </tr>
+              <tr>
+                <td>GB 55015-2021</td>
+                <td>照明功率密度 LPD</td>
+                <td class="num">≤ 8.00 W/m²</td>
+                <td class="num">5.55 W/m²</td>
+                <td><span class="sp-badge sp-badge--pass">PASS</span></td>
+                <td>5 回路 113 W 满载仍低于现行强制值 30.6%，具备充足节能冗余</td>
+              </tr>
+              <tr>
+                <td>GB/T 50034-2024</td>
+                <td>照度均匀度 U0（E_min/E_av）</td>
+                <td class="num">≥ 0.40（氛围豁免）</td>
+                <td class="num">0.09</td>
+                <td><span class="sp-badge sp-badge--warn">WARN</span></td>
+                <td>暗调酒吧主动采用非均匀重点布光；清洁验收态全亮保障维护安全</td>
+              </tr>
+              <tr>
+                <td>GB/T 50034-2024</td>
+                <td>统一眩光值 UGR（估算）</td>
+                <td class="num">≤ 22.0</td>
+                <td class="num">18.6</td>
+                <td><span class="sp-badge sp-badge--pass">PASS</span></td>
+                <td>深藏防眩截光角 ≥ 35°；待 M4 地板实测样板到场后复核一次</td>
+              </tr>
+              <tr>
+                <td>GB/T 50034-2024</td>
+                <td>一般显色指数 Ra / R9</td>
+                <td class="num">Ra ≥ 90 / R9 ≥ 50</td>
+                <td class="num">95 / 72</td>
+                <td><span class="sp-badge sp-badge--pass">PASS</span></td>
+                <td>高显指暖光准确还原深色织物、琥珀酒液与深胡桃木色泽</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Epistemic Split: Design Judgment vs Interpretation Boundary -->
+        <div class="sp-epistemic-split" data-block-id="r4-epistemic-split" data-primitive="epistemic-split@1.0">
+          <div class="sp-epistemic-col">
+            <div class="sp-epistemic-label">设计判断 · DESIGN JUDGMENT</div>
+            <div class="sp-epistemic-text">
+              全亮基准下 <span class="num">Feu = 6.45</span> 触发 <span class="mono">FAIL</span> 并非硬装回路设计失误，而是为清洁与迎宾预留的满载通量上限。保留全部 5 回路与 <span class="num">113 W</span> 装机不变，仅将 DMX 面板开机默认预设锁定为「<span class="mono">S02</span> 私密品鉴（<span class="mono">C1=35%</span>、<span class="mono">C2=75%</span>、<span class="mono">C4=60%</span>）」，即可在不增加工程造价的前提下同时达成暗调体验与国标要求。
+            </div>
+          </div>
+          <div class="sp-epistemic-col">
+            <div class="sp-epistemic-label">解释边界 · INTERPRETATION BOUNDARY</div>
+            <div class="sp-epistemic-text">
+              本轮数值基于 <span class="mono">Radiance L3</span>（<span class="mono">-ab 3</span>）与 <span class="mono">M1–M6</span> 标定参数推演，存在 <span class="num">±15–20%</span> 现场偏差区间；不代表竣工照度实测承诺。实际观感仍受施工期木饰面批次反射率差异、LED 驱动低灰阶线性度以及软装陈设变更影响，须在现场夜间调试阶段微调 ±5–10% 回路百分比。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 05 — 5-Scene × 5-Circuit DMX Dimming Matrix (Inline SVG Bars)
+         =================================================================== -->
+    <section id="sec-dimming" class="sp-frame" data-frame="05" data-chapter="05. 调光矩阵" data-frame-title="五场景五回路 DMX 调光矩阵">
+      <div class="sp-section-head">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">05</span>
+          <span class="sp-section-title">5 场景 × 5 回路 DMX 调光控制矩阵</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>Inline SVG Bar Gauges</span>
+          <span class="mono">113 W TOTAL · 5 CHANNELS</span>
+        </div>
+      </div>
+
+      <div class="sp-stack-md">
+        <div class="sp-table-wrap" data-block-id="r4-dimming-matrix">
+          <table class="sp-table" data-primitive="table-horizontal@1.0">
+            <thead>
+              <tr>
+                <th>场景预设</th>
+                <th class="num">C1 灯槽（36W）</th>
+                <th class="num">C2 窄射（27W）</th>
+                <th class="num">C3 筒灯（16W）</th>
+                <th class="num">C4 洗墙（20W）</th>
+                <th class="num">C5 重点（14W）</th>
+                <th class="num">E_av</th>
+                <th class="num">Feu</th>
+                <th class="num">LPD</th>
+                <th style="white-space:nowrap;">氛围判定</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- S01 Welcome -->
+              <tr>
+                <td><span class="mono">S01</span> 迎宾全亮</td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="56" height="6" fill="#0f0e12" /></svg>
+                    <span class="sp-dim-pct">100%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="56" height="6" fill="#0f0e12" /></svg>
+                    <span class="sp-dim-pct">100%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="56" height="6" fill="#0f0e12" /></svg>
+                    <span class="sp-dim-pct">100%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="56" height="6" fill="#0f0e12" /></svg>
+                    <span class="sp-dim-pct">100%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="56" height="6" fill="#0f0e12" /></svg>
+                    <span class="sp-dim-pct">100%</span>
+                  </div>
+                </td>
+                <td class="num">120.7 lx</td>
+                <td class="num">6.45</td>
+                <td class="num">5.55</td>
+                <td><span class="sp-badge sp-badge--fail">FAIL</span></td>
+              </tr>
+
+              <!-- S02 Tasting (Recommended Default) -->
+              <tr class="sp-row-recommended">
+                <td><span class="mono">S02</span> 私密品鉴<span class="sp-scene-tag">默认</span></td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="20" height="6" fill="#0f0e12" /></svg>
+                    <span class="sp-dim-pct">35%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="42" height="6" fill="#0f0e12" /></svg>
+                    <span class="sp-dim-pct">75%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="25" height="6" fill="#0f0e12" /></svg>
+                    <span class="sp-dim-pct">45%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="34" height="6" fill="#0f0e12" /></svg>
+                    <span class="sp-dim-pct">60%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="45" height="6" fill="#0f0e12" /></svg>
+                    <span class="sp-dim-pct">80%</span>
+                  </div>
+                </td>
+                <td class="num">79.4 lx</td>
+                <td class="num">3.40</td>
+                <td class="num">3.11</td>
+                <td><span class="sp-badge sp-badge--pass">PASS</span></td>
+              </tr>
+
+              <!-- S03 Solitude -->
+              <tr>
+                <td><span class="mono">S03</span> 深夜独处</td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="8" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">15%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="31" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">55%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="11" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">20%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="22" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">40%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="56" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">100%</span>
+                  </div>
+                </td>
+                <td class="num">51.8 lx</td>
+                <td class="num">2.42</td>
+                <td class="num">2.23</td>
+                <td><span class="sp-badge sp-badge--pass">PASS</span></td>
+              </tr>
+
+              <!-- S04 Cinema -->
+              <tr>
+                <td><span class="mono">S04</span> 私人观影</td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="6" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">10%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="8" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">15%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /></svg>
+                    <span class="sp-dim-pct">0%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="14" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">25%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="39" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">70%</span>
+                  </div>
+                </td>
+                <td class="num">21.6 lx</td>
+                <td class="num">1.85</td>
+                <td class="num">1.10</td>
+                <td><span class="sp-badge sp-badge--pass">PASS</span></td>
+              </tr>
+
+              <!-- S05 Cleaning -->
+              <tr>
+                <td><span class="mono">S05</span> 清洁验收</td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="56" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">100%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="56" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">100%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="56" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">100%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="56" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">100%</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="sp-dim-cell">
+                    <svg class="sp-dim-bar" viewBox="0 0 56 10" aria-hidden="true"><rect x="0" y="2" width="56" height="6" fill="#e2e2e2" /><rect x="0" y="2" width="28" height="6" fill="#595959" /></svg>
+                    <span class="sp-dim-pct">50%</span>
+                  </div>
+                </td>
+                <td class="num">116.2 lx</td>
+                <td class="num">6.18</td>
+                <td class="num">5.21</td>
+                <td><span class="sp-badge sp-badge--info">INFO</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="sp-note-muted">
+          注：实时功率密度 <span class="mono">LPD</span>（单位 <span class="mono">W/m²</span>）按各回路装机功率与调光百分比线性折算（未含驱动待机空载约 <span class="num">2.5 W</span>）；五场景光学合成值均基于单回路 Radiance 线性叠加矩阵精确解算。
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 06 — Physics Self-Check & Evidence Footer
+         =================================================================== -->
+    <section id="sec-physics" class="sp-frame" data-frame="06" data-chapter="06. 证据声明" data-frame-title="物理引擎自检与证据溯源声明">
+      <div class="sp-section-head">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">06</span>
+          <span class="sp-section-title">物理引擎交叉自检与证据溯源</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>Physics Closure &amp; Provenance</span>
+          <span class="sp-badge sp-badge--pass">SELF-CHECK PASS</span>
+        </div>
+      </div>
+
+      <div class="sp-stack-md">
+        <div class="sp-check-grid" data-block-id="r4-physics-checks" data-primitive="modular-grid-1px@1.0">
+          <div class="sp-check-cell">
+            <div class="sp-kpi-top">
+              <div>
+                <div class="sp-kpi-label">线性叠加闭合偏差</div>
+                <div class="sp-kpi-sub">Σ(C1…C5 独立场) vs 全亮整场</div>
+              </div>
+              <span class="sp-badge sp-badge--pass">PASS</span>
+            </div>
+            <div class="sp-check-val">0.11<span class="sp-unit">%</span></div>
+            <div class="sp-note-muted">远低于 ±2.0% 收敛门槛，确认 5 场景调光合成具备严格物理线性度。</div>
+          </div>
+
+          <div class="sp-check-cell">
+            <div class="sp-kpi-top">
+              <div>
+                <div class="sp-kpi-label">L2 流明法交叉校核</div>
+                <div class="sp-kpi-sub">室形指数 RCR = 4.62 · E_L2 = 177.5 lx</div>
+              </div>
+              <span class="sp-badge sp-badge--pass">PASS</span>
+            </div>
+            <div class="sp-check-val">K = 0.96</div>
+            <div class="sp-note-muted">利用系数与深色空间维护折减口径吻合，排除灯具光通量导入量级错误。</div>
+          </div>
+
+          <div class="sp-check-cell">
+            <div class="sp-kpi-top">
+              <div>
+                <div class="sp-kpi-label">L3 / L2 物理衰减比</div>
+                <div class="sp-kpi-sub">120.7 lx / 177.5 lx</div>
+              </div>
+              <span class="sp-badge sp-badge--pass">PASS</span>
+            </div>
+            <div class="sp-check-val">0.68<span class="sp-unit">ratio</span></div>
+            <div class="sp-note-muted">精准落入暗调深木饰面与灯槽遮挡空间典型区间（0.60–0.75）。</div>
+          </div>
+        </div>
+
+        <div class="sp-disclaimer-box" data-block-id="r4-non-construction-disclaimer">
+          <span class="sp-disclaimer-label">非竣工实施依据声明：</span>本报告系基于设计深化模型生成的物理仿真判断与 DMX 场景预设定调文件，不替代施工图电气负荷校核或竣工现场照度验收测试；所有灯具大货进场前须核对实测 IES 配光文件与 M4 橡木饰面反射率样本。
+        </div>
+
+        <footer class="sp-evidence-foot" data-block-id="r4-evidence-footer">
+          <span>依据：run_20261202_101404_417b8a · Radiance L3 (-ab 3) · 线性叠加偏差 0.11% · L2 K=0.96 · L3/L2=0.68</span>
+          <span>Studio Press mono-grid · 0px Sharp · Offline Single-Source</span>
+        </footer>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../../03-workbench/review-overlay.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var SCENES = {
+        welcome: {
+          label: "基准态：迎宾全亮",
+          eav: { val: "120.7", sub: "活动区 142.9 · Min 8.0 lx", badge: "PASS", cls: "sp-badge--pass", pin: 109 },
+          feu: { val: "6.45",  sub: "L_g 8.04 cd/m² · 暗调目标", badge: "FAIL", cls: "sp-badge--fail", pin: 145 },
+          u0:  { val: "0.09",  sub: "活动区 U0 0.07 · 明暗比 9.4:1", badge: "WARN", cls: "sp-badge--warn", pin: 27 },
+          lpd: { val: "5.55",  sub: "113.0 W / 20.35 m²", badge: "PASS", cls: "sp-badge--pass", pin: 83 }
+        },
+        tasting: {
+          label: "推荐默认：私密品鉴",
+          eav: { val: "79.4",  sub: "活动区 98.6 · Min 9.5 lx", badge: "PASS", cls: "sp-badge--pass", pin: 71 },
+          feu: { val: "3.40",  sub: "L_g 3.82 cd/m² · 落入目标带", badge: "PASS", cls: "sp-badge--pass", pin: 77 },
+          u0:  { val: "0.12",  sub: "活动区 U0 0.10 · 明暗比 8.9:1", badge: "PASS", cls: "sp-badge--pass", pin: 36 },
+          lpd: { val: "3.11",  sub: "63.3 W / 20.35 m²", badge: "PASS", cls: "sp-badge--pass", pin: 47 }
+        },
+        solitude: {
+          label: "暗调场景：深夜独处",
+          eav: { val: "51.8",  sub: "活动区 66.2 · Min 4.6 lx", badge: "INFO", cls: "sp-badge--info", pin: 47 },
+          feu: { val: "2.42",  sub: "L_g 2.38 cd/m² · 落入目标带", badge: "PASS", cls: "sp-badge--pass", pin: 54 },
+          u0:  { val: "0.09",  sub: "活动区 U0 0.08 · 明暗比 10.6:1", badge: "WARN", cls: "sp-badge--warn", pin: 27 },
+          lpd: { val: "2.23",  sub: "45.5 W / 20.35 m²", badge: "PASS", cls: "sp-badge--pass", pin: 33 }
+        },
+        cinema: {
+          label: "低照场景：私人观影",
+          eav: { val: "21.6",  sub: "活动区 28.4 · Min 1.8 lx", badge: "INFO", cls: "sp-badge--info", pin: 19 },
+          feu: { val: "1.85",  sub: "L_g 1.62 cd/m² · 目标下沿", badge: "PASS", cls: "sp-badge--pass", pin: 42 },
+          u0:  { val: "0.08",  sub: "活动区 U0 0.06 · 屏前防反光", badge: "WARN", cls: "sp-badge--warn", pin: 24 },
+          lpd: { val: "1.10",  sub: "22.5 W / 20.35 m²", badge: "PASS", cls: "sp-badge--pass", pin: 17 }
+        },
+        cleaning: {
+          label: "维护态：清洁验收",
+          eav: { val: "116.2", sub: "活动区 138.0 · Min 7.6 lx", badge: "PASS", cls: "sp-badge--pass", pin: 105 },
+          feu: { val: "6.18",  sub: "L_g 7.65 cd/m² · 维护全亮", badge: "INFO", cls: "sp-badge--info", pin: 139 },
+          u0:  { val: "0.09",  sub: "活动区 U0 0.07 · 全域可巡检", badge: "INFO", cls: "sp-badge--info", pin: 27 },
+          lpd: { val: "5.21",  sub: "106.0 W / 20.35 m²", badge: "PASS", cls: "sp-badge--pass", pin: 78 }
+        }
+      };
+
+      document.querySelectorAll("[data-scene]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-scene");
+          var data = SCENES[key];
+          if (!data) return;
+
+          document.querySelectorAll("[data-scene]").forEach(function (b) {
+            b.classList.toggle("is-active", b === btn);
+          });
+
+          var stamp = document.querySelector("[data-active-scene-label]");
+          if (stamp) stamp.textContent = data.label;
+
+          ["eav", "feu", "u0", "lpd"].forEach(function (metric) {
+            var spec = data[metric];
+            var valEl = document.querySelector('[data-kpi-val="' + metric + '"]');
+            if (valEl && valEl.firstChild) valEl.firstChild.nodeValue = spec.val;
+            var subEl = document.querySelector('[data-kpi-sub="' + metric + '"]');
+            if (subEl) subEl.textContent = spec.sub;
+            var badgeEl = document.querySelector('[data-kpi-badge="' + metric + '"]');
+            if (badgeEl) {
+              badgeEl.textContent = spec.badge;
+              badgeEl.className = "sp-badge " + spec.cls;
+            }
+            var pinEl = document.querySelector('[data-gauge-pin="' + metric + '"]');
+            if (pinEl) {
+              pinEl.setAttribute("x1", String(spec.pin));
+              pinEl.setAttribute("x2", String(spec.pin));
+            }
+          });
+        });
+      });
+
+      document.querySelectorAll(".sp-topbar-nav-item").forEach(function (link) {
+        link.addEventListener("click", function () {
+          document.querySelectorAll(".sp-topbar-nav-item").forEach(function (l) {
+            l.classList.toggle("is-active", l === link);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "studio-press",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Studio Press deterministic authoring, QA, offline single-file packing, and vector PDF export workbench.",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "qa": "node 03-workbench/visual-qa.mjs",
+    "pack": "node 03-workbench/pack-single.mjs",
+    "pdf": "node 03-workbench/export-print.mjs",
+    "build": "node 03-workbench/pack-single.mjs --build"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  },
+  "optionalDependencies": {
+    "subset-font": "^2.4.0"
+  }
+}

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-vocab="mono-grid" data-archetype="report" data-accent="mono" data-status-style="dot" data-radius="sharp" data-view="final">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio Press · 数据图表选型与实时实验台（02-data-viz）</title>
+  <link rel="stylesheet" href="../01-vocabularies/dist/mono-grid.bundle.css">
+  <style>
+    @layer archetype {
+      body { padding-bottom: 84px; }
+      .dv-shell { max-width: 1280px; margin: 0 auto; padding: 28px 24px 48px; }
+      .dv-topbar {
+        background: #0F0E12; color: #FAF9F7; padding: 14px 20px;
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        border: 1px solid #0F0E12;
+      }
+      .dv-topbar a {
+        color: #FAF9F7; text-decoration: none; border: 1px solid rgba(255,255,255,0.3);
+        padding: 5px 12px; font-size: 13px;
+      }
+      .dv-topbar a:hover { background: rgba(255,255,255,0.12); }
+      .dv-layout {
+        display: grid; grid-template-columns: 380px 1fr; gap: 20px; margin-top: 20px; align-items: start;
+      }
+      @media (max-width: 980px) {
+        .dv-layout { grid-template-columns: 1fr; }
+      }
+      .dv-panel {
+        background: #FFFFFF; border: 1px solid #D8D6DC; padding: 16px;
+        display: flex; flex-direction: column; gap: 14px;
+      }
+      .dv-label { font-size: 13px; color: #4E4C52; margin-bottom: 6px; display: block; font-weight: 500; }
+      .dv-textarea {
+        width: 100%; min-height: 158px; border: 1px solid #0F0E12; padding: 10px;
+        font-family: var(--font-mono, monospace); font-size: 13px; line-height: 1.55;
+        background: #FAF9F7; color: #0F0E12; resize: vertical;
+      }
+      .dv-input {
+        width: 100%; border: 1px solid #0F0E12; padding: 7px 10px;
+        font-family: inherit; font-size: 13px; background: #FFFFFF; color: #0F0E12;
+      }
+      .dv-btn-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+      .dv-btn {
+        appearance: none; border: 1px solid #C8C6CC; background: #FAF9F7; color: #0F0E12;
+        padding: 6px 11px; font-size: 13px; cursor: pointer; font-family: inherit; font-weight: 400;
+      }
+      .dv-btn:hover { border-color: #0F0E12; background: #FFFFFF; }
+      .dv-btn.is-active { background: #0F0E12; color: #FAF9F7; border-color: #0F0E12; font-weight: 500; }
+      .dv-btn-accent {
+        background: var(--accent, #0F0E12); color: var(--accent-ink, #FFFFFF);
+        border-color: var(--accent, #0F0E12); font-weight: 500;
+      }
+      .dv-stage { background: #FFFFFF; border: 1px solid #0F0E12; padding: 20px 22px; }
+      .dv-fig-head {
+        display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
+        padding-bottom: 10px; border-bottom: 1px solid #0F0E12; margin-bottom: 16px;
+      }
+      .dv-fig-foot {
+        margin-top: 14px; padding-top: 10px; border-top: 1px solid #E4E2DD;
+        display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+        font-size: 13px; color: #4E4C52;
+      }
+      .dv-gallery {
+        margin-top: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+      }
+      @media (max-width: 900px) {
+        .dv-gallery { grid-template-columns: 1fr; }
+      }
+      .dv-mini-card { background: #FFFFFF; border: 1px solid #D8D6DC; padding: 14px 16px; }
+      .sp-frame-head {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+        padding-bottom: 10px; border-bottom: 1px solid #0F0E12; margin-bottom: 16px;
+      }
+      .sp-frame-no {
+        display: inline-block; font-family: var(--font-mono, monospace); font-size: 13px;
+        color: #4E4C52; margin-right: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dv-shell">
+    <header class="dv-topbar">
+      <div>
+        <div style="font-size:13px;opacity:0.75;letter-spacing:0.06em;">STUDIO PRESS · DATA VIZ BRANCH（02-DATA-VIZ）</div>
+        <div style="font-size:20px;font-weight:500;margin-top:4px;">数据图表选型、改数与配色实验台</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <a href="../04-specimens/living-specimen.html">回到排版示例页</a>
+        <a href="../projects/2026-12-lighting-room4-bloodtest/index.html">查看四号房报告示例</a>
+      </div>
+    </header>
+
+    <section class="sp-frame" data-frame data-chapter="01. 图表交互工作台" data-title="实时 CSV 改数与 8 种图型切换">
+      <div class="dv-layout">
+        <aside class="dv-panel">
+          <div>
+            <span class="dv-label">第一步：选一组现成样例数据，或直接改下面表格数字</span>
+            <div class="dv-btn-grid" id="dv-preset-btns">
+              <button type="button" class="dv-btn is-active" data-preset="bullet">照明达标区间（项目实测）</button>
+              <button type="button" class="dv-btn" data-preset="compare">方案对比前后变化</button>
+              <button type="button" class="dv-btn" data-preset="trend">分时段亮度曲线</button>
+              <button type="button" class="dv-btn" data-preset="flow">空间功率分配占比</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="dv-label" for="dv-csv-input">CSV 数据内容（首行是表头，逗号分隔，修改即重绘）</label>
+            <textarea id="dv-csv-input" class="dv-textarea"></textarea>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 110px;gap:10px;">
+            <div>
+              <label class="dv-label" for="dv-title-input">图外标题（按规范写在图外）</label>
+              <input id="dv-title-input" class="dv-input" value="图 01 · 四号房各区域实测指标与规范区间对照">
+            </div>
+            <div>
+              <label class="dv-label" for="dv-unit-input">单位</label>
+              <input id="dv-unit-input" class="dv-input" value="lx / W·m⁻²">
+            </div>
+          </div>
+
+          <div>
+            <span class="dv-label">第二步：选择数据配色方案（与版面主题色独立）</span>
+            <div class="dv-btn-grid" id="dv-palette-btns">
+              <button type="button" class="dv-btn is-active" data-palette="focus">重点聚焦（黑白灰）</button>
+              <button type="button" class="dv-btn" data-palette="categorical">多类对照（工程多色）</button>
+              <button type="button" class="dv-btn" data-palette="pantone2027">2027 潘通·水光青</button>
+              <button type="button" class="dv-btn" data-palette="theme">跟随页面主题色</button>
+            </div>
+            <div style="font-size:13px;color:#4E4C52;margin-top:8px;line-height:1.5;">说明：这里选定的色彩会直接写进生成的 SVG、HTML 和 PDF 里；即使页面排版保持纯黑白，图表也会保留这里的配色。</div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid #E4E2DD;">
+            <button type="button" class="dv-btn dv-btn-accent" id="dv-copy-svg">复制成品 SVG 代码</button>
+            <button type="button" class="dv-btn" id="dv-copy-ai">复制改图指令给 AI</button>
+          </div>
+        </aside>
+
+        <main style="display:flex;flex-direction:column;gap:16px;">
+          <div class="dv-panel">
+            <span class="dv-label">第三步：同一组数据，一键切换最适合的表达图型</span>
+            <div class="dv-btn-grid" id="dv-chart-btns">
+              <button type="button" class="dv-btn" data-chart="ranked-bar">横向排序条形图</button>
+              <button type="button" class="dv-btn" data-chart="grouped-column">分组柱状图</button>
+              <button type="button" class="dv-btn" data-chart="stacked-bar">堆叠结构条形图</button>
+              <button type="button" class="dv-btn" data-chart="line-trend">折线趋势图</button>
+              <button type="button" class="dv-btn" data-chart="slope-chart">坡度对比图</button>
+              <button type="button" class="dv-btn is-active" data-chart="bullet-range">目标区间子弹图</button>
+              <button type="button" class="dv-btn" data-chart="quadrant-scatter">二维象限散点图</button>
+              <button type="button" class="dv-btn" data-chart="sankey-flow">流向桑基图</button>
+            </div>
+          </div>
+
+          <div class="dv-stage">
+            <div class="dv-fig-head">
+              <strong id="dv-fig-title" style="font-size:16px;font-weight:500;">图 01 · 四号房各区域实测指标与规范区间对照</strong>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span style="font-size:13px;color:#4E4C52;" id="dv-fig-meta">图型：目标区间子弹图 · 数据口径：项目实测</span>
+                <button type="button" class="dv-btn" id="dv-replay-btn">重播生长动画</button>
+              </div>
+            </div>
+            <div id="dv-svg-host"></div>
+            <div class="dv-fig-foot">
+              <span id="dv-advice-line">选图建议：需要同时对照「实际值」和「规范目标区间」时，子弹图比仪表盘省一半版面，且超限一眼可见。</span>
+              <span id="dv-unit-label">单位：lx / W·m⁻²</span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <section class="sp-frame" data-frame data-chapter="02. 常用图型预览总览" data-title="同源四类典型图型示例">
+      <div class="sp-frame-head">
+        <div><span class="sp-frame-no">02</span><strong>四类典型业务数据表达参考</strong></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="sp-badge is-pass">滑到屏幕内自动生长 · 打印自动定格</span>
+          <button type="button" class="dv-btn" id="dv-gallery-replay">重播下方四张图表</button>
+        </div>
+      </div>
+      <div class="dv-gallery">
+        <div class="dv-mini-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;font-weight:500;">
+            <span>A. 方案改前 vs 改后（坡度对比图）</span>
+            <span class="sp-badge is-check">双时点对照</span>
+          </div>
+          <div id="dv-ex-slope"></div>
+        </div>
+        <div class="dv-mini-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;font-weight:500;">
+            <span>B. 全天候场景趋势（折线趋势图）</span>
+            <span class="sp-badge is-pass">时序变化</span>
+          </div>
+          <div id="dv-ex-line"></div>
+        </div>
+        <div class="dv-mini-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;font-weight:500;">
+            <span>C. 投入成本与光环境得分（象限散点图）</span>
+            <span class="sp-badge is-check">多维权衡</span>
+          </div>
+          <div id="dv-ex-scatter"></div>
+        </div>
+        <div class="dv-mini-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:14px;font-weight:500;">
+            <span>D. 回路负荷流向拆解（流向桑基图）</span>
+            <span class="sp-badge is-pass">占比分流</span>
+          </div>
+          <div id="dv-ex-sankey"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="data_viz_engine.js"></script>
+  <script src="../03-workbench/review-overlay.js"></script>
+  <script>
+    (function () {
+      var PRESETS = {
+        bullet: {
+          title: '图 01 · 四号房各区域实测指标与目标区间对照',
+          unit: 'lx',
+          chart: 'bullet-range',
+          csv: [
+            '区域,实测值,目标下限,目标上限',
+            '主品鉴茶台,142.9,100,180',
+            '房间平均照度,120.7,75,150',
+            '入口玄关过渡,92.0,60,120',
+            '茶具展示壁龛,215.0,120,240',
+            '全亮工况 Feu 指数,6.45,1.8,4.3'
+          ].join('\n')
+        },
+        compare: {
+          title: '图 02 · 原全亮方案与品鉴优化方案对照',
+          unit: '综合指数',
+          chart: 'slope-chart',
+          csv: [
+            '考核指标,全亮基准,品鉴优化(C1)',
+            '主观舒适度评分,58,89',
+            '重点与环境比,4.2,9.4',
+            '实测功率利用率,94,52',
+            '眩光抑制稳定度,68,91'
+          ].join('\n')
+        },
+        trend: {
+          title: '图 03 · 四个预设场景全天运行负荷曲线',
+          unit: 'W',
+          chart: 'line-trend',
+          csv: [
+            '时段,默认品鉴(C1),会客模式(C2),清洁全亮(C4)',
+            '09:00,48,72,113',
+            '12:00,42,68,113',
+            '15:00,54,76,113',
+            '18:00,62,84,113',
+            '21:00,38,58,113'
+          ].join('\n')
+        },
+        flow: {
+          title: '图 04 · 五组照明回路额定功耗去向分配',
+          unit: 'W',
+          chart: 'sankey-flow',
+          csv: [
+            '回路去向,功耗(W),占预算上限比(%)',
+            '重点射灯组,42,37',
+            '洗墙与天棚光槽,31,27',
+            '茶柜嵌入式灯带,18,16',
+            '入口与过道补光,14,13',
+            '应急与控制待机,8,7'
+          ].join('\n')
+        }
+      };
+
+      var ADVICE = {
+        'ranked-bar': '横向排序条形图：最适合明确「谁第一、差距多大」，长中文标签也能直接平着排开。',
+        'grouped-column': '分组柱状图：适合 2~3 个方案在不同维度上的并排比较，注意每组不超过 4 根柱子。',
+        'stacked-bar': '堆叠结构条形图：用于展示「总量是怎么拆分构成的」，比饼图更方便精确对齐。',
+        'line-trend': '折线趋势图：表达时间连续变化或档位走势；第一条主线加粗突显，其余用次级色参照。',
+        'slope-chart': '坡度对比图：只需对比「改前 vs 改后」或「去年 vs 今年」时，比柱状图更直观。',
+        'bullet-range': '目标区间子弹图：一眼看出实测值是否落在目标带宽里，越界自动告警标记。',
+        'quadrant-scatter': '二维象限散点图：把「列1」作为横轴、「列2」作为纵轴，适合方案性价比或舒适度象限分析。',
+        'sankey-flow': '流向桑基图：清楚交代总额如何分配到各个末端区域，保留清晰占比厚度。'
+      };
+
+      var activeChart = 'bullet-range';
+      var activePalette = 'focus';
+      var lastSvg = '';
+      var csvTimer = null;
+
+      var csvEl = document.getElementById('dv-csv-input');
+      var titleEl = document.getElementById('dv-title-input');
+      var unitEl = document.getElementById('dv-unit-input');
+      var hostEl = document.getElementById('dv-svg-host');
+
+      function redraw(animateNow) {
+        var title = titleEl.value.trim() || '图 01';
+        var unit = unitEl.value.trim();
+        document.getElementById('dv-fig-title').textContent = title;
+        document.getElementById('dv-unit-label').textContent = unit ? ('单位：' + unit) : '';
+        document.getElementById('dv-fig-meta').textContent = '图型：' + (window.StudioDataViz.CHART_LABELS[activeChart] || activeChart);
+        document.getElementById('dv-advice-line').textContent = ADVICE[activeChart] || '';
+        lastSvg = window.StudioDataViz.render(hostEl, {
+          type: activeChart,
+          palette: activePalette,
+          csv: csvEl.value,
+          unit: unit,
+          animate: animateNow !== false
+        });
+      }
+
+      function applyPreset(key) {
+        var p = PRESETS[key] || PRESETS.bullet;
+        csvEl.value = p.csv;
+        titleEl.value = p.title;
+        unitEl.value = p.unit;
+        activeChart = p.chart;
+        syncButtons('#dv-chart-btns .dv-btn', 'data-chart', activeChart);
+        redraw(true);
+      }
+
+      function syncButtons(selector, attr, val) {
+        var list = document.querySelectorAll(selector);
+        for (var i = 0; i < list.length; i++) {
+          list[i].classList.toggle('is-active', list[i].getAttribute(attr) === val);
+        }
+      }
+
+      document.getElementById('dv-preset-btns').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-preset]');
+        if (!btn) return;
+        var key = btn.getAttribute('data-preset');
+        syncButtons('#dv-preset-btns .dv-btn', 'data-preset', key);
+        applyPreset(key);
+      });
+
+      document.getElementById('dv-chart-btns').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-chart]');
+        if (!btn) return;
+        activeChart = btn.getAttribute('data-chart');
+        syncButtons('#dv-chart-btns .dv-btn', 'data-chart', activeChart);
+        redraw(true);
+      });
+
+      document.getElementById('dv-palette-btns').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-palette]');
+        if (!btn) return;
+        activePalette = btn.getAttribute('data-palette');
+        syncButtons('#dv-palette-btns .dv-btn', 'data-palette', activePalette);
+        redraw(true);
+      });
+
+      csvEl.addEventListener('input', function () {
+        if (csvTimer) clearTimeout(csvTimer);
+        csvTimer = setTimeout(function () { redraw(true); }, 180);
+      });
+      titleEl.addEventListener('input', function () { redraw(false); });
+      unitEl.addEventListener('input', function () { redraw(false); });
+
+      document.getElementById('dv-replay-btn').addEventListener('click', function () {
+        window.StudioDataViz.replay(hostEl);
+      });
+
+      var copySvgBtn = document.getElementById('dv-copy-svg');
+      copySvgBtn.addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(lastSvg);
+        copySvgBtn.textContent = '已复制成品 SVG';
+        setTimeout(function () { copySvgBtn.textContent = '复制成品 SVG 代码'; }, 1800);
+      });
+
+      var copyAiBtn = document.getElementById('dv-copy-ai');
+      copyAiBtn.addEventListener('click', function () {
+        var msg = '请在报告中嵌入这张图（' + titleEl.value + '）：\n- 图型：' + activeChart + '\n- 配色：' + activePalette + '\n- 单位：' + unitEl.value + '\n- CSV 数据：\n' + csvEl.value;
+        if (navigator.clipboard) navigator.clipboard.writeText(msg);
+        copyAiBtn.textContent = '已复制改图指令';
+        setTimeout(function () { copyAiBtn.textContent = '复制改图指令给 AI'; }, 1800);
+      });
+
+      document.addEventListener('studiopress:statechange', function () {
+        if (activePalette === 'theme') redraw(false);
+      });
+
+      applyPreset('bullet');
+
+      window.StudioDataViz.render(document.getElementById('dv-ex-slope'), {
+        type: 'slope-chart', palette: 'focus', csv: PRESETS.compare.csv, scrollAnimate: true
+      });
+      window.StudioDataViz.render(document.getElementById('dv-ex-line'), {
+        type: 'line-trend', palette: 'categorical', csv: PRESETS.trend.csv, scrollAnimate: true
+      });
+      window.StudioDataViz.render(document.getElementById('dv-ex-scatter'), {
+        type: 'quadrant-scatter', palette: 'categorical', scrollAnimate: true,
+        csv: '方案,造价指数(横轴),舒适度得分(纵轴)\n基础筒灯,28,54\n普通射灯组,52,71\n深防眩品鉴方案,66,92\n豪华全屋智能,94,88'
+      });
+      window.StudioDataViz.render(document.getElementById('dv-ex-sankey'), {
+        type: 'sankey-flow', palette: 'pantone2027', csv: PRESETS.flow.csv, scrollAnimate: true
+      });
+      window.StudioDataViz.observeScroll(document);
+
+      document.getElementById('dv-gallery-replay').addEventListener('click', function () {
+        window.StudioDataViz.replay(document.querySelector('.dv-gallery'));
+      });
+    })();
+  </script>
+</body>
+</html>

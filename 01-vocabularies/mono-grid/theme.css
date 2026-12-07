@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Vocabulary: mono-grid
+   Sources: teenage engineering (#1) + Slanted (#3)
+   Best for: Technical lighting reports, specs, data-dense UI, architecture
+   Rule: Pure sans-serif + monospace digits; ZERO serif bleed.
+   ========================================================================== */
+@layer vocabulary {
+  :root[data-vocab="mono-grid"] {
+    --font-editorial-title: var(--font-sans);
+
+    --surface-canvas: #ffffff;
+    --surface-subtle: #f5f5f5;
+    --surface-elevated: #ffffff;
+    --surface-inverse: #0f0e12;
+
+    --ink-primary: #0f0e12;
+    --ink-secondary: #3f3f46;
+    --ink-muted: #595959;
+    --ink-inverse: #ffffff;
+
+    --hairline: #b2b2b2;
+    --hairline-soft: #e2e2e2;
+  }
+
+  :root[data-vocab="mono-grid"][data-accent="mono"] {
+    --accent: #0f0e12;
+    --accent-ink: #ffffff;
+    --accent-soft: #eaeaea;
+    --accent-rule: #0f0e12;
+    --accent-text: #0f0e12;
+  }
+
+  :root[data-vocab="mono-grid"][data-accent="surgical"] {
+    --accent: var(--accent-custom, #eb4433);
+    --accent-ink: var(--accent-ink-custom, #ffffff);
+    --accent-soft: color-mix(in srgb, var(--accent-custom, #eb4433) 10%, transparent);
+    --accent-rule: var(--accent-custom, #eb4433);
+    --accent-text: var(--accent-text-custom, var(--accent-custom, #c83223));
+  }
+
+  /* Precision hairline intersection ticks on modular grid */
+  :root[data-vocab="mono-grid"] .sp-mod-cell::after {
+    content: "+";
+    position: absolute;
+    bottom: -8px;
+    right: -5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    color: var(--ink-primary);
+    pointer-events: none;
+  }
+}

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-archetype="report" data-vocab="mono-grid" data-accent="mono" data-radius="sharp" data-view="final">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studio Press 原语标本 — dimming-matrix@1.0</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var ds = document.documentElement.dataset;
+      ["vocab", "accent", "radius", "view"].forEach(function (k) {
+        var v = p.get(k);
+        if (v) ds[k] = v;
+      });
+      var ac = p.get("accentColor");
+      if (ac) {
+        var hex = ac.charAt(0) === "#" ? ac : "#" + ac;
+        if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+          document.documentElement.style.setProperty("--accent-custom", hex);
+        }
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../01-vocabularies/_base.css" />
+  <link rel="stylesheet" href="../../01-vocabularies/mono-grid/theme.css" />
+  <link rel="stylesheet" href="../../01-vocabularies/stone-editorial/theme.css" />
+  <style>
+    @layer components {
+      strong, b {
+        font-weight: var(--fw-medium);
+      }
+
+      .sp-spec-head {
+        padding-top: var(--sp-7);
+        padding-bottom: var(--sp-5);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--sp-4);
+      }
+
+      .sp-spec-lead {
+        margin-top: var(--sp-3);
+        font-size: var(--fs-body);
+        line-height: 1.68;
+        color: var(--ink-secondary);
+        max-width: var(--measure-prose);
+      }
+
+      .sp-spec-section {
+        padding-block: var(--sp-6);
+        border-bottom: var(--rule-thin) solid var(--hairline-soft);
+      }
+
+      .sp-spec-section:last-of-type {
+        border-bottom: none;
+      }
+
+      /* Dimming Matrix Primitive Styles */
+      .sp-dim-matrix {
+        width: 100%;
+        border-top: var(--rule-strong) solid var(--ink-primary);
+        border-bottom: var(--rule-thin) solid var(--ink-primary);
+        font-size: var(--fs-sm);
+      }
+
+      .sp-dim-matrix thead th {
+        text-align: left;
+        padding: 10px 10px;
+        font-size: var(--fs-micro);
+        font-weight: var(--fw-medium);
+        letter-spacing: var(--ls-micro);
+        color: var(--ink-secondary);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+        white-space: nowrap;
+      }
+
+      .sp-dim-matrix thead th.num,
+      .sp-dim-matrix tbody td.num {
+        text-align: right;
+      }
+
+      .sp-dim-matrix tbody tr {
+        transition: background-color 0.12s ease;
+      }
+
+      .sp-dim-matrix tbody tr.is-highlighted {
+        background: var(--surface-subtle);
+      }
+
+      .sp-dim-matrix tbody td {
+        padding: 12px 10px;
+        border-bottom: var(--rule-thin) solid var(--hairline-soft);
+        vertical-align: middle;
+        color: var(--ink-primary);
+      }
+
+      .sp-dim-matrix tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .sp-dim-scene-name {
+        font-weight: var(--fw-medium);
+        color: var(--ink-primary);
+      }
+
+      .sp-dim-scene-sub {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: var(--ink-muted);
+        margin-top: 2px;
+      }
+
+      .sp-dim-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 104px;
+      }
+
+      .sp-dim-svg {
+        flex: 1;
+        min-width: 56px;
+        height: 10px;
+        display: block;
+      }
+
+      .sp-dim-pct {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        font-variant-numeric: tabular-nums;
+        min-width: 38px;
+        text-align: right;
+        color: var(--ink-primary);
+      }
+
+      .sp-dim-pct.is-zero {
+        color: var(--ink-muted);
+      }
+
+      .sp-dim-legend {
+        margin-top: var(--sp-3);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: var(--ink-muted);
+      }
+
+      .sp-code-box {
+        border: var(--rule-thin) solid var(--hairline);
+        background: var(--surface-subtle);
+      }
+
+      .sp-code-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--sp-2) var(--sp-4);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+        background: var(--surface-elevated);
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: var(--ink-muted);
+      }
+
+      .sp-code-pre {
+        margin: 0;
+        padding: var(--sp-4);
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        line-height: 1.65;
+        color: var(--ink-primary);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="sp-page">
+
+    <header class="sp-spec-head">
+      <div>
+        <div class="sp-eyebrow">PRIMITIVE · VISUAL MATRIX</div>
+        <h1 class="sp-display-title" style="margin-top: 8px;">dimming-matrix@1.0</h1>
+        <p class="sp-spec-lead">
+          场景 × 回路视觉调光条形矩阵（纯 HTML 表格 + 内联 SVG 水平条尺），替代难以一眼扫读的文本串（如 <span class="mono">C1:100% · C2:80% · C3:0%</span>）。坚持 0px 锐角、无竖线横表与高数据墨水比。
+        </p>
+      </div>
+      <div class="sp-chip-row">
+        <span class="sp-stamp">ZERO VERTICAL LINES</span>
+        <span class="sp-badge sp-badge--info">OWNERSHIP COPY</span>
+      </div>
+    </header>
+
+    <!-- 实时预览：5 场景 × 5 回路 -->
+    <section class="sp-spec-section">
+      <div class="sp-section-head">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">01</span>
+          <span class="sp-section-title">5 场景 × 5 回路 DMX 调光矩阵（交互高亮）</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>data-primitive="dimming-matrix@1.0"</span>
+        </div>
+      </div>
+
+      <div class="sp-chip-row" style="margin-bottom: 16px;" data-matrix-filter>
+        <button type="button" class="sp-chip" data-focus-row="all">全部场景</button>
+        <button type="button" class="sp-chip is-active" data-focus-row="tasting">推荐默认 · 雪茄品鉴</button>
+        <button type="button" class="sp-chip" data-focus-row="welcome">迎宾全亮</button>
+        <button type="button" class="sp-chip" data-focus-row="cinema">深夜观影</button>
+      </div>
+
+      <!-- ===== COPY START: dimming-matrix@1.0 ===== -->
+      <div class="sp-table-wrap" data-primitive="dimming-matrix@1.0">
+        <table class="sp-dim-matrix">
+          <thead>
+            <tr>
+              <th>预设场景</th>
+              <th>C1 灯槽</th>
+              <th>C2 主桌射灯</th>
+              <th>C3 岩板洗墙</th>
+              <th>C4 吧台焦点</th>
+              <th>C5 辅助/清洁</th>
+              <th class="num">负载 W</th>
+              <th class="num">预测 Feu</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-row-id="welcome">
+              <td>
+                <div class="sp-dim-scene-name">S1 · 迎宾全亮</div>
+                <div class="sp-dim-scene-sub">满载基准 · 开门入座</div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="100%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.92" />
+                  </svg>
+                  <span class="sp-dim-pct">100%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="100%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.92" />
+                  </svg>
+                  <span class="sp-dim-pct">100%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="100%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.92" />
+                  </svg>
+                  <span class="sp-dim-pct">100%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="100%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.92" />
+                  </svg>
+                  <span class="sp-dim-pct">100%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="100%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.92" />
+                  </svg>
+                  <span class="sp-dim-pct">100%</span>
+                </div>
+              </td>
+              <td class="num mono">113.0</td>
+              <td class="num mono">6.45</td>
+            </tr>
+
+            <tr data-row-id="tasting" class="is-highlighted">
+              <td>
+                <div class="sp-dim-scene-name">S2 · 雪茄品鉴</div>
+                <div class="sp-dim-scene-sub">推荐默认 · 达标区间</div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="35%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="28" height="8" fill="var(--accent-rule)" />
+                  </svg>
+                  <span class="sp-dim-pct">35%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="85%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="68" height="8" fill="var(--accent-rule)" />
+                  </svg>
+                  <span class="sp-dim-pct">85%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="50%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="40" height="8" fill="var(--accent-rule)" />
+                  </svg>
+                  <span class="sp-dim-pct">50%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="70%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="56" height="8" fill="var(--accent-rule)" />
+                  </svg>
+                  <span class="sp-dim-pct">70%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="0%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                  </svg>
+                  <span class="sp-dim-pct is-zero">—</span>
+                </div>
+              </td>
+              <td class="num mono">63.5</td>
+              <td class="num mono">3.40</td>
+            </tr>
+
+            <tr data-row-id="solitude">
+              <td>
+                <div class="sp-dim-scene-name">S3 · 深夜独处</div>
+                <div class="sp-dim-scene-sub">低照暗调 · 仅留焦点</div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="15%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="12" height="8" fill="currentColor" fill-opacity="0.55" />
+                  </svg>
+                  <span class="sp-dim-pct">15%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="60%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="48" height="8" fill="currentColor" fill-opacity="0.72" />
+                  </svg>
+                  <span class="sp-dim-pct">60%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="25%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="20" height="8" fill="currentColor" fill-opacity="0.6" />
+                  </svg>
+                  <span class="sp-dim-pct">25%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="40%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="32" height="8" fill="currentColor" fill-opacity="0.65" />
+                  </svg>
+                  <span class="sp-dim-pct">40%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="0%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                  </svg>
+                  <span class="sp-dim-pct is-zero">—</span>
+                </div>
+              </td>
+              <td class="num mono">37.4</td>
+              <td class="num mono">2.38</td>
+            </tr>
+
+            <tr data-row-id="cinema">
+              <td>
+                <div class="sp-dim-scene-name">S4 · 观影模式</div>
+                <div class="sp-dim-scene-sub">防屏幕眩光 · 极低溢光</div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="10%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="8" height="8" fill="currentColor" fill-opacity="0.5" />
+                  </svg>
+                  <span class="sp-dim-pct">10%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="20%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="16" height="8" fill="currentColor" fill-opacity="0.55" />
+                  </svg>
+                  <span class="sp-dim-pct">20%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="0%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                  </svg>
+                  <span class="sp-dim-pct is-zero">—</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="30%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="24" height="8" fill="currentColor" fill-opacity="0.6" />
+                  </svg>
+                  <span class="sp-dim-pct">30%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="0%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                  </svg>
+                  <span class="sp-dim-pct is-zero">—</span>
+                </div>
+              </td>
+              <td class="num mono">18.2</td>
+              <td class="num mono">1.85</td>
+            </tr>
+
+            <tr data-row-id="clean">
+              <td>
+                <div class="sp-dim-scene-name">S5 · 清洁验收</div>
+                <div class="sp-dim-scene-sub">物业检修 · 均匀覆盖</div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="100%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.92" />
+                  </svg>
+                  <span class="sp-dim-pct">100%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="80%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="64" height="8" fill="currentColor" fill-opacity="0.82" />
+                  </svg>
+                  <span class="sp-dim-pct">80%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="80%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="64" height="8" fill="currentColor" fill-opacity="0.82" />
+                  </svg>
+                  <span class="sp-dim-pct">80%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="50%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="40" height="8" fill="currentColor" fill-opacity="0.7" />
+                  </svg>
+                  <span class="sp-dim-pct">50%</span>
+                </div>
+              </td>
+              <td>
+                <div class="sp-dim-cell">
+                  <svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="100%">
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" />
+                    <rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.92" />
+                  </svg>
+                  <span class="sp-dim-pct">100%</span>
+                </div>
+              </td>
+              <td class="num mono">96.8</td>
+              <td class="num mono">5.82</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sp-dim-legend">
+        <span>图例：满轨 = 100% 额定光通 · “—” = 回路关闭（0%）</span>
+        <span>线性叠加校验：闭合偏差 ≤ 0.11%</span>
+      </div>
+      <!-- ===== COPY END: dimming-matrix@1.0 ===== -->
+    </section>
+
+    <!-- 所有权拷贝源码片段 -->
+    <section class="sp-spec-section">
+      <div class="sp-section-head">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">02</span>
+          <span class="sp-section-title">单格调光条尺源码模板</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>Pure HTML + Inline SVG</span>
+        </div>
+      </div>
+
+      <div class="sp-code-box">
+        <div class="sp-code-bar">
+          <span>snippet: dimming-matrix@1.0 (single cell)</span>
+          <button type="button" class="sp-chip" id="sp-copy-btn">复制源码</button>
+        </div>
+        <pre class="sp-code-pre"><code id="sp-snippet-code">&lt;td&gt;
+  &lt;div class="sp-dim-cell"&gt;
+    &lt;svg class="sp-dim-svg" viewBox="0 0 80 10" aria-label="65%"&gt;
+      &lt;rect x="0" y="1" width="80" height="8" fill="currentColor" fill-opacity="0.12" /&gt;
+      &lt;rect x="0" y="1" width="52" height="8" fill="var(--accent-rule)" /&gt;
+    &lt;/svg&gt;
+    &lt;span class="sp-dim-pct"&gt;65%&lt;/span&gt;
+  &lt;/div&gt;
+&lt;/td&gt;</code></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var filterBtns = Array.prototype.slice.call(document.querySelectorAll("[data-focus-row]"));
+      var rows = Array.prototype.slice.call(document.querySelectorAll("[data-row-id]"));
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = btn.getAttribute("data-focus-row");
+          filterBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          rows.forEach(function (r) {
+            var id = r.getAttribute("data-row-id");
+            r.classList.toggle("is-highlighted", target !== "all" && id === target);
+          });
+        });
+      });
+
+      var copyBtn = document.getElementById("sp-copy-btn");
+      var snippet = document.getElementById("sp-snippet-code");
+      if (copyBtn && snippet) {
+        copyBtn.addEventListener("click", function () {
+          var text = snippet.textContent || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              copyBtn.textContent = "已复制";
+              setTimeout(function () { copyBtn.textContent = "复制源码"; }, 1800);
+            }).catch(function () {});
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

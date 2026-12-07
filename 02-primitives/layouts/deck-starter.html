@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-archetype="deck" data-vocab="mono-grid" data-accent="mono" data-status-style="dot" data-radius="sharp" data-view="final">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studio Press — 16:9 交互汇报原型（Deck Starter v1.0）</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var ds = document.documentElement.dataset;
+      ["vocab", "accent", "radius", "view", "archetype"].forEach(function (k) {
+        var v = p.get(k);
+        if (v) ds[k] = v;
+      });
+      var ac = p.get("accentColor");
+      if (ac) {
+        var hex = ac.charAt(0) === "#" ? ac : "#" + ac;
+        if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+          document.documentElement.style.setProperty("--accent-custom", hex);
+        }
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../01-vocabularies/_base.css" />
+  <link rel="stylesheet" href="../../01-vocabularies/mono-grid/theme.css" />
+  <link rel="stylesheet" href="../../01-vocabularies/stone-editorial/theme.css" />
+  <style>
+    @layer archetype {
+      strong, b {
+        font-weight: var(--fw-medium);
+      }
+
+      /* 16:9 Centered Viewport Shell (clears review-overlay dock at bottom) */
+      :root[data-archetype="deck"][data-view="final"] body {
+        background: var(--surface-subtle);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 24px 68px;
+      }
+
+      .sp-deck-shell {
+        position: relative;
+        width: min(1280px, 100%, calc((100vh - 88px) * 16 / 9));
+        aspect-ratio: 16 / 9;
+        background: var(--surface-canvas);
+        border: var(--rule-thin) solid var(--ink-primary);
+        border-radius: var(--r-struct);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .sp-deck-shell:fullscreen {
+        width: 100vw;
+        height: 100vh;
+        max-width: none;
+        aspect-ratio: auto;
+        border: none;
+      }
+
+      /* Top Chapter Bar */
+      .sp-deck-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 44px;
+        padding-inline: var(--sp-5);
+        background: var(--surface-inverse);
+        color: var(--ink-inverse);
+        border-bottom: var(--rule-thin) solid var(--ink-primary);
+        flex-shrink: 0;
+      }
+
+      .sp-deck-chapters {
+        display: flex;
+        align-items: stretch;
+        height: 100%;
+        gap: var(--sp-5);
+      }
+
+      .sp-deck-chapter-btn {
+        appearance: none;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: #d4d4d4;
+        font-size: var(--fs-micro);
+        font-weight: var(--fw-regular);
+        letter-spacing: var(--ls-micro);
+        padding: 0 2px;
+        cursor: pointer;
+        border-radius: 0px;
+        white-space: nowrap;
+        transition: color 0.14s ease, border-color 0.14s ease;
+      }
+
+      .sp-deck-chapter-btn:hover {
+        color: var(--ink-inverse);
+      }
+
+      .sp-deck-chapter-btn.is-active {
+        color: var(--ink-inverse);
+        font-weight: var(--fw-medium);
+        border-bottom-color: var(--ink-inverse);
+      }
+
+      :root[data-accent="surgical"] .sp-deck-chapter-btn.is-active {
+        border-bottom-color: var(--accent-rule);
+      }
+
+      .sp-deck-header-meta {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-3);
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: #d4d4d4;
+        letter-spacing: var(--ls-micro);
+        white-space: nowrap;
+      }
+
+      /* Slide Viewport */
+      .sp-deck-viewport {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .sp-slide {
+        display: none;
+        height: 100%;
+        padding: var(--sp-6) var(--sp-7);
+        flex-direction: column;
+        justify-content: space-between;
+        gap: var(--sp-4);
+        background: var(--surface-canvas);
+      }
+
+      .sp-slide.is-active {
+        display: flex;
+      }
+
+      .sp-slide-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--sp-4);
+        padding-bottom: var(--sp-3);
+        border-bottom: var(--rule-thin) solid var(--hairline-soft);
+      }
+
+      .sp-slide-kicker {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-3);
+      }
+
+      .sp-slide-num {
+        font-family: var(--font-mono);
+        font-size: var(--fs-eyebrow);
+        font-weight: var(--fw-medium);
+        color: var(--accent-rule);
+        padding-right: var(--sp-3);
+        border-right: var(--rule-thin) solid var(--hairline);
+      }
+
+      .sp-slide-main {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--sp-5);
+      }
+
+      .sp-slide-title {
+        font-family: var(--font-editorial-title);
+        font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+        font-weight: var(--fw-light);
+        line-height: 1.24;
+        letter-spacing: var(--ls-heading);
+        color: var(--ink-primary);
+        max-width: 34ch;
+      }
+
+      :root[data-vocab="stone-editorial"] .sp-slide-title {
+        font-weight: var(--fw-regular);
+      }
+
+      .sp-slide-lead {
+        font-size: var(--fs-body);
+        line-height: 1.68;
+        color: var(--ink-secondary);
+        max-width: 52ch;
+      }
+
+      .sp-slide-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-4);
+        padding-top: var(--sp-2);
+        border-top: var(--rule-thin) solid var(--hairline-soft);
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: var(--ink-muted);
+      }
+
+      /* Cover Slide Composition */
+      .sp-cover-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+        gap: var(--sp-7);
+        align-items: end;
+        flex: 1;
+      }
+
+      .sp-cover-left {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+        padding-block: var(--sp-4);
+      }
+
+      .sp-cover-meta-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--sp-4);
+        padding-top: var(--sp-4);
+        border-top: var(--rule-thin) solid var(--hairline);
+      }
+
+      .sp-meta-item-k {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        font-weight: var(--fw-medium);
+        color: var(--ink-muted);
+        letter-spacing: var(--ls-micro);
+      }
+
+      .sp-meta-item-v {
+        font-size: var(--fs-sm);
+        color: var(--ink-primary);
+        margin-top: 4px;
+      }
+
+      .sp-cover-graphic {
+        border: var(--rule-thin) solid var(--hairline);
+        background: var(--surface-subtle);
+        padding: var(--sp-5);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+      }
+
+      /* 2-Col Slide with Numbered Points */
+      .sp-slide-cols {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        gap: var(--sp-7);
+        align-items: stretch;
+      }
+
+      .sp-point-list {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .sp-point-item {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: var(--sp-3);
+        padding-block: var(--sp-3);
+        border-top: var(--rule-thin) solid var(--hairline-soft);
+      }
+
+      .sp-point-item:last-child {
+        border-bottom: var(--rule-thin) solid var(--hairline-soft);
+      }
+
+      .sp-point-idx {
+        font-family: var(--font-mono);
+        font-size: var(--fs-sm);
+        font-weight: var(--fw-medium);
+        color: var(--accent-rule);
+      }
+
+      .sp-point-head {
+        font-size: var(--fs-body);
+        font-weight: var(--fw-medium);
+        color: var(--ink-primary);
+        margin-bottom: 4px;
+      }
+
+      .sp-point-body {
+        font-size: var(--fs-sm);
+        color: var(--ink-secondary);
+        line-height: 1.6;
+      }
+
+      /* Override range-meta to honor 13px minimum floor */
+      .sp-range-meta {
+        font-size: var(--fs-micro);
+      }
+
+      /* Comparison Takeaway Strip under KPI */
+      .sp-compare-strip {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        border-top: var(--rule-thin) solid var(--hairline);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+        background: var(--surface-subtle);
+      }
+
+      .sp-compare-cell {
+        padding: var(--sp-3) var(--sp-4);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--sp-3);
+      }
+
+      .sp-compare-cell:first-child {
+        border-right: var(--rule-thin) solid var(--hairline-soft);
+      }
+
+      .sp-compare-label {
+        font-size: var(--fs-micro);
+        font-weight: var(--fw-medium);
+        color: var(--ink-muted);
+      }
+
+      .sp-compare-val {
+        font-size: var(--fs-sm);
+        color: var(--ink-primary);
+      }
+
+      /* Decision List inside Epistemic Split */
+      .sp-decision-list {
+        margin-top: var(--sp-2);
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-2);
+      }
+
+      .sp-decision-list li {
+        font-size: var(--fs-sm);
+        color: var(--ink-secondary);
+        line-height: 1.6;
+        padding-left: var(--sp-3);
+        border-left: var(--rule-thin) solid var(--hairline);
+      }
+
+      /* Bottom Presenter Bar */
+      .sp-deck-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-4);
+        height: 44px;
+        padding-inline: var(--sp-4);
+        border-top: var(--rule-thin) solid var(--hairline);
+        background: var(--surface-subtle);
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: var(--ink-secondary);
+        flex-shrink: 0;
+      }
+
+      .sp-deck-bar-group {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-2);
+      }
+
+      .sp-deck-btn {
+        appearance: none;
+        background: var(--surface-elevated);
+        color: var(--ink-primary);
+        border: var(--rule-thin) solid var(--hairline);
+        border-radius: 0px;
+        padding: 4px 10px;
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        font-weight: var(--fw-regular);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      }
+
+      .sp-deck-btn:hover {
+        border-color: var(--ink-primary);
+      }
+
+      .sp-deck-btn.is-active {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+
+      .sp-deck-counter {
+        min-width: 68px;
+        text-align: center;
+        color: var(--ink-primary);
+        font-weight: var(--fw-medium);
+      }
+
+      .sp-deck-timer {
+        appearance: none;
+        background: transparent;
+        border: var(--rule-thin) solid var(--hairline);
+        border-radius: 0px;
+        padding: 4px 10px;
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: var(--ink-primary);
+        cursor: pointer;
+      }
+
+      .sp-deck-timer.is-paused {
+        color: var(--ink-muted);
+        border-style: dashed;
+      }
+
+      /* Interactive Presenter Drawers (TOC / Notes / Sources) */
+      .sp-drawer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 44px;
+        max-height: 58%;
+        background: var(--surface-elevated);
+        border-top: var(--rule-strong) solid var(--ink-primary);
+        padding: var(--sp-5) var(--sp-6);
+        overflow-y: auto;
+        display: none;
+        z-index: 30;
+      }
+
+      .sp-drawer.is-open {
+        display: block;
+      }
+
+      .sp-drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: var(--sp-3);
+        margin-bottom: var(--sp-4);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+      }
+
+      .sp-drawer-title {
+        font-family: var(--font-mono);
+        font-size: var(--fs-eyebrow);
+        font-weight: var(--fw-medium);
+        letter-spacing: var(--ls-eyebrow);
+        color: var(--ink-primary);
+      }
+
+      .sp-toc-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--sp-3);
+      }
+
+      .sp-toc-item {
+        appearance: none;
+        text-align: left;
+        background: var(--surface-subtle);
+        border: var(--rule-thin) solid var(--hairline);
+        border-radius: 0px;
+        padding: var(--sp-3) var(--sp-4);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .sp-toc-item:hover,
+      .sp-toc-item.is-active {
+        border-color: var(--ink-primary);
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+
+      .sp-toc-item.is-active .sp-toc-meta,
+      .sp-toc-item:hover .sp-toc-meta {
+        color: var(--accent-ink);
+      }
+
+      .sp-toc-meta {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: var(--ink-muted);
+      }
+
+      .sp-toc-name {
+        font-size: var(--fs-sm);
+        font-weight: var(--fw-medium);
+      }
+
+      .sp-drawer-prose {
+        font-size: var(--fs-body);
+        line-height: 1.68;
+        color: var(--ink-secondary);
+        max-width: 68ch;
+      }
+
+      .sp-source-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-2);
+      }
+
+      .sp-source-list li {
+        font-family: var(--font-mono);
+        font-size: var(--fs-sm);
+        color: var(--ink-secondary);
+        padding: var(--sp-2) 0;
+        border-bottom: var(--rule-thin) solid var(--hairline-soft);
+      }
+
+      .sp-accent-line { stroke: var(--accent-text, var(--accent-rule)); }
+      .sp-accent-fill { fill: var(--accent-text, var(--accent-rule)); }
+      .sp-accent-text { fill: var(--accent-rule); }
+    }
+
+    /* Wireframe & Storyboard Compatibility for Multi-Slide Deck */
+    @layer review {
+      :root[data-archetype="deck"][data-view="wireframe"] body,
+      :root[data-archetype="deck"][data-view="storyboard"] body {
+        display: block;
+        padding: 24px 24px 96px;
+        background: #ffffff;
+      }
+
+      :root[data-archetype="deck"][data-view="wireframe"] .sp-deck-shell,
+      :root[data-archetype="deck"][data-view="storyboard"] .sp-deck-shell {
+        width: 100%;
+        max-width: 1320px;
+        margin-inline: auto;
+        aspect-ratio: auto;
+        border: none;
+        overflow: visible;
+      }
+
+      :root[data-archetype="deck"][data-view="wireframe"] .sp-deck-header,
+      :root[data-archetype="deck"][data-view="wireframe"] .sp-deck-bar,
+      :root[data-archetype="deck"][data-view="storyboard"] .sp-deck-header,
+      :root[data-archetype="deck"][data-view="storyboard"] .sp-deck-bar {
+        display: none;
+      }
+
+      :root[data-archetype="deck"][data-view="wireframe"] .sp-deck-viewport {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        overflow: visible;
+      }
+
+      :root[data-archetype="deck"][data-view="wireframe"] .sp-slide {
+        display: flex;
+        aspect-ratio: 16 / 9;
+        border: 1px dashed #333333;
+      }
+
+      :root[data-archetype="deck"][data-view="storyboard"] .sp-deck-viewport {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        overflow: visible;
+      }
+
+      :root[data-archetype="deck"][data-view="storyboard"] .sp-slide {
+        display: flex;
+        height: 360px;
+        padding: 16px;
+        border: 1px solid #111111;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      :root[data-archetype="deck"][data-view="storyboard"] .sp-slide > :not(.sp-frame-sb-head) {
+        zoom: 0.48;
+        pointer-events: none;
+      }
+    }
+
+    /* 16:9 Landscape PDF Export */
+    @layer print {
+      @page {
+        size: 297mm 167mm;
+        margin: 0;
+      }
+
+      @media print {
+        :root[data-archetype="deck"] body {
+          display: block;
+          padding: 0;
+          margin: 0;
+          background: #ffffff;
+        }
+
+        .sp-deck-shell {
+          width: 297mm;
+          max-width: none;
+          aspect-ratio: auto;
+          border: none;
+          overflow: visible;
+        }
+
+        .sp-deck-header,
+        .sp-deck-bar,
+        .sp-drawer {
+          display: none !important;
+        }
+
+        .sp-deck-viewport {
+          overflow: visible;
+        }
+
+        .sp-slide {
+          display: flex !important;
+          width: 297mm;
+          height: 167mm;
+          padding: 14mm 16mm;
+          break-after: page;
+          page-break-after: always;
+          border: none;
+        }
+
+        .sp-slide:last-child {
+          break-after: auto;
+          page-break-after: auto;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="sp-deck-shell" data-primitive="deck-stage-shell@1.0" role="application" aria-label="Studio Press 16:9 交互演示文稿">
+
+    <!-- 顶部章节标签栏 -->
+    <header class="sp-deck-header">
+      <nav class="sp-deck-chapters" aria-label="演示章节导航">
+        <button type="button" class="sp-deck-chapter-btn is-active" data-goto-slide="0">01 开场与定位</button>
+        <button type="button" class="sp-deck-chapter-btn" data-goto-slide="1">02 空间与路径</button>
+        <button type="button" class="sp-deck-chapter-btn" data-goto-slide="2">03 指标与对标</button>
+        <button type="button" class="sp-deck-chapter-btn" data-goto-slide="3">04 方向与边界</button>
+      </nav>
+      <div class="sp-deck-header-meta">
+        <span>STUDIO PRESS · DECK STARTER</span>
+        <span>16:9 · V1.0</span>
+      </div>
+    </header>
+
+    <!-- 16:9 单帧视口 -->
+    <div class="sp-deck-viewport">
+
+      <!-- SLIDE 01: 封面 -->
+      <section class="sp-slide is-active"
+               data-frame="01"
+               data-frame-title="封面 · 空间策略阶段汇报"
+               data-chapter="01 开场与定位"
+               data-notes="开场控制 90 秒内。重点阐明本次汇报不是推翻既有总图，而是以高频日常路径与量化指标为基础，锁定一期优先落地的核心界面。"
+               data-sources="L01 场地测绘平面（2026.10）| L03 建筑边界条件表 | 阶段任务书 Rev.B">
+        <div class="sp-slide-top">
+          <div class="sp-slide-kicker">
+            <span class="sp-slide-num">01</span>
+            <span class="sp-eyebrow">STAGE PROPOSAL · 空间更新与运营策略</span>
+          </div>
+          <span class="sp-stamp">项目实测 · 阶段 V05</span>
+        </div>
+
+        <div class="sp-cover-grid" data-block-id="s1-cover">
+          <div class="sp-cover-left">
+            <div>
+              <h1 class="sp-display-title">
+                以日常路径为骨，<br />重建滨水节点的空间秩序。
+              </h1>
+              <p class="sp-slide-lead" style="margin-top: 20px;">
+                本册聚焦首开区界面组织、核心指标校核与分期决策边界，采用一页一结论的汇报节奏，支持现场快速核对数据口径与图纸依据。
+              </p>
+            </div>
+
+            <div class="sp-cover-meta-row">
+              <div>
+                <div class="sp-meta-item-k">汇报原型</div>
+                <div class="sp-meta-item-v">16:9 交互汇报（Deck）</div>
+              </div>
+              <div>
+                <div class="sp-meta-item-k">审阅阶段</div>
+                <div class="sp-meta-item-v">阶段方向确认 · 2026.12</div>
+              </div>
+              <div>
+                <div class="sp-meta-item-k">视觉基座</div>
+                <div class="sp-meta-item-v">mono-grid · 0px 锐角</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sp-cover-graphic">
+            <div class="sp-eyebrow">DATUM SCHEMATIC</div>
+            <svg viewBox="0 0 320 260" width="100%" height="260" role="img" aria-label="场地标高与分期基准示意">
+              <line x1="16" y1="36" x2="304" y2="36" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+              <line x1="16" y1="108" x2="304" y2="108" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+              <line x1="16" y1="168" x2="304" y2="168" class="sp-accent-line" stroke-width="1.8" />
+              <line x1="16" y1="224" x2="304" y2="224" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.2" />
+
+              <rect x="24" y="36" width="60" height="188" fill="none" stroke="currentColor" stroke-width="1.2" />
+              <rect x="84" y="108" width="46" height="116" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1" />
+              <rect x="130" y="168" width="164" height="56" class="sp-accent-fill" fill-opacity="0.1" stroke="currentColor" stroke-width="1" />
+
+              <circle cx="54" cy="168" r="4" class="sp-accent-fill" />
+              <circle cx="212" cy="168" r="4" fill="currentColor" />
+
+              <text x="16" y="26" font-family="Noto Sans Mono, monospace" font-size="13" fill="currentColor" opacity="0.75">PHASE II · 远期预留</text>
+              <text x="304" y="158" text-anchor="end" font-family="Noto Sans Mono, monospace" font-size="13" class="sp-accent-text" font-weight="500">DATUM 01 · 首开界面</text>
+              <text x="16" y="246" font-family="Noto Sans Mono, monospace" font-size="13" fill="currentColor" opacity="0.75">BASE LINE ±0.000</text>
+            </svg>
+            <div class="sp-caption">
+              <span>示意基准 · 非施工定位</span>
+              <span class="mono">FIG 01</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-slide-foot">
+          <span>依据：L01 场地测绘平面 · 阶段任务书 Rev.B</span>
+          <span>非施工实施依据 · 仅供方向确认</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: 两栏图解 + 关键论点 -->
+      <section class="sp-slide"
+               data-frame="02"
+               data-frame-title="空间与路径 · 双节奏组织"
+               data-chapter="02 空间与路径"
+               data-notes="强调把日常通勤路径和周末停留节点解耦：即便商业尚在培育期，公共步行动线依然可以独立运行，不出现死角空置。"
+               data-sources="L02 现状人流热力踏勘 | L04 水街剖面高差复核 | 周边社区步行圈调研">
+        <div class="sp-slide-top">
+          <div class="sp-slide-kicker">
+            <span class="sp-slide-num">02</span>
+            <span class="sp-eyebrow">SPATIAL STRATEGY · 路径与节点解耦</span>
+          </div>
+          <span class="sp-stamp">研究解释</span>
+        </div>
+
+        <div class="sp-slide-main">
+          <h2 class="sp-slide-title">
+            先确立高频日常穿行轴线，再叠加低门槛周末停留节点。
+          </h2>
+
+          <div class="sp-slide-cols" data-block-id="s2-cols">
+            <div class="sp-point-list">
+              <div class="sp-point-item">
+                <div class="sp-point-idx">01</div>
+                <div>
+                  <div class="sp-point-head">无门槛通勤主廊</div>
+                  <div class="sp-point-body">打通轨交出口与社区运动场馆的 420 m 连续遮蔽路径，工作日维持稳定基础客流。</div>
+                </div>
+              </div>
+              <div class="sp-point-item">
+                <div class="sp-point-idx">02</div>
+                <div>
+                  <div class="sp-point-head">水街下沉节点留白</div>
+                  <div class="sp-point-body">核心下沉广场仅固化 35% 商业围合面，其余作为弹性公共阶梯与临时展陈界面。</div>
+                </div>
+              </div>
+              <div class="sp-point-item">
+                <div class="sp-point-idx">03</div>
+                <div>
+                  <div class="sp-point-head">先做通首开区展示面</div>
+                  <div class="sp-point-body">首期集中完成北段 70 m 完整立面与夜间基础照明，避免战线拉长导致体验割裂。</div>
+                </div>
+              </div>
+            </div>
+
+            <figure class="sp-figure" style="display:flex; flex-direction:column; justify-content:space-between;">
+              <svg viewBox="0 0 460 260" width="100%" height="240" role="img" aria-label="日常通勤轴线与周末水街节点拓扑关系">
+                <line x1="28" y1="78" x2="432" y2="78" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.35" />
+                <line x1="28" y1="184" x2="432" y2="184" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.45" />
+
+                <!-- Nodes -->
+                <circle cx="72" cy="78" r="6" fill="currentColor" />
+                <circle cx="230" cy="78" r="7" class="sp-accent-fill" />
+                <circle cx="388" cy="78" r="6" fill="none" stroke="currentColor" stroke-width="1.8" />
+
+                <line x1="230" y1="85" x2="230" y2="152" class="sp-accent-line" stroke-width="1.4" />
+
+                <text x="36" y="54" font-size="13" font-weight="500" fill="currentColor">轨交主入口</text>
+                <text x="184" y="54" font-size="13" font-weight="500" class="sp-accent-text">水街下沉节点</text>
+                <text x="342" y="54" font-size="13" font-weight="500" fill="currentColor">社区运动场馆</text>
+
+                <!-- Program bands -->
+                <rect x="28" y="152" width="156" height="58" fill="none" stroke="currentColor" stroke-width="1.1" />
+                <text x="42" y="178" font-size="13" font-weight="500" fill="currentColor">高频日常 · 通勤穿行</text>
+                <text x="42" y="198" font-family="Noto Sans Mono, monospace" font-size="13" fill="currentColor" opacity="0.72">07:30–22:00 开放</text>
+
+                <rect x="200" y="152" width="232" height="58" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-width="1.1" />
+                <text x="214" y="178" font-size="13" font-weight="500" fill="currentColor">弹性叠加 · 周末活动与轻餐饮</text>
+                <text x="214" y="198" font-family="Noto Sans Mono, monospace" font-size="13" fill="currentColor" opacity="0.72">35% 固化 / 65% 公共留白</text>
+              </svg>
+              <figcaption class="sp-caption">
+                <span>FIG 02 · 双节奏路径拓扑（日常轴线与弹性节点解耦）</span>
+                <span class="mono">schematic</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="sp-slide-foot">
+          <span>依据：L02 现状人流踏勘 · L04 高差复核</span>
+          <span>单帧结论 · 双栏图文对位</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: VUILD 无框细线 KPI 对比 -->
+      <section class="sp-slide"
+               data-frame="03"
+               data-frame-title="指标与对标 · 物理校核总览"
+               data-chapter="03 指标与对标"
+               data-notes="用 VUILD 无框细线 KPI 带直接把 4 个关键物理指标摆在同一视平线：迎宾全亮模式 Feu 偏高并非违规，只需通过场景调光即可回落到目标区间。"
+               data-sources="Radiance L3 仿真 run_20261202_101404 | GB 55015-2021 | IEIJ 酒吧休闲基准">
+        <div class="sp-slide-top">
+          <div class="sp-slide-kicker">
+            <span class="sp-slide-num">03</span>
+            <span class="sp-eyebrow">PERFORMANCE BENCHMARK · 关键指标与目标区间</span>
+          </div>
+          <span class="sp-stamp">项目实测 · Radiance L3</span>
+        </div>
+
+        <div class="sp-slide-main">
+          <h2 class="sp-slide-title">
+            能耗与基础照度全面达标，氛围指数需通过预设调光收敛。
+          </h2>
+
+          <div class="sp-kpi-band" data-block-id="s3-kpi" data-primitive="kpi-range-band@1.0">
+            <div class="sp-kpi-cell">
+              <div class="sp-kpi-top">
+                <div>
+                  <div class="sp-kpi-label">平均照度 E_av</div>
+                  <div class="sp-kpi-sub">活动区 142.9 lx</div>
+                </div>
+                <span class="sp-badge sp-badge--pass">PASS</span>
+              </div>
+              <div class="sp-kpi-val">120.7<span class="sp-unit">lx</span></div>
+              <div class="sp-range-gauge">
+                <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="目标区间 75 至 150 lx">
+                  <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+                  <rect x="68" y="3" width="68" height="8" fill="currentColor" fill-opacity="0.14" />
+                  <line x1="109" y1="0" x2="109" y2="14" class="sp-accent-line" stroke-width="2" />
+                </svg>
+                <div class="sp-range-meta"><span>0</span><span>75–150</span><span>200</span></div>
+              </div>
+            </div>
+
+            <div class="sp-kpi-cell">
+              <div class="sp-kpi-top">
+                <div>
+                  <div class="sp-kpi-label">心理氛围 Feu</div>
+                  <div class="sp-kpi-sub">迎宾全亮模式</div>
+                </div>
+                <span class="sp-badge sp-badge--fail">FAIL</span>
+              </div>
+              <div class="sp-kpi-val">6.45<span class="sp-unit">Feu</span></div>
+              <div class="sp-range-gauge">
+                <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="目标区间 1.8 至 4.3 Feu">
+                  <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+                  <rect x="40" y="3" width="56" height="8" fill="currentColor" fill-opacity="0.14" />
+                  <line x1="145" y1="0" x2="145" y2="14" class="sp-accent-line" stroke-width="2" />
+                </svg>
+                <div class="sp-range-meta"><span>0</span><span>1.8–4.3</span><span>8.0</span></div>
+              </div>
+            </div>
+
+            <div class="sp-kpi-cell">
+              <div class="sp-kpi-top">
+                <div>
+                  <div class="sp-kpi-label">照度均匀度 U0</div>
+                  <div class="sp-kpi-sub">明暗焦点比 9.4:1</div>
+                </div>
+                <span class="sp-badge sp-badge--warn">WARN</span>
+              </div>
+              <div class="sp-kpi-val">0.09<span class="sp-unit">ratio</span></div>
+              <div class="sp-range-gauge">
+                <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="戏剧对比区间">
+                  <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+                  <rect x="18" y="3" width="54" height="8" fill="currentColor" fill-opacity="0.14" />
+                  <line x1="27" y1="0" x2="27" y2="14" class="sp-accent-line" stroke-width="2" />
+                </svg>
+                <div class="sp-range-meta"><span>0</span><span>重点对比</span><span>0.60</span></div>
+              </div>
+            </div>
+
+            <div class="sp-kpi-cell">
+              <div class="sp-kpi-top">
+                <div>
+                  <div class="sp-kpi-label">功率密度 LPD</div>
+                  <div class="sp-kpi-sub">113 W / 20.35 m²</div>
+                </div>
+                <span class="sp-badge sp-badge--pass">PASS</span>
+              </div>
+              <div class="sp-kpi-val">5.55<span class="sp-unit">W/m²</span></div>
+              <div class="sp-range-gauge">
+                <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="限值 8.0 W/m²">
+                  <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+                  <rect x="0" y="3" width="120" height="8" fill="currentColor" fill-opacity="0.14" />
+                  <line x1="83" y1="0" x2="83" y2="14" class="sp-accent-line" stroke-width="2" />
+                </svg>
+                <div class="sp-range-meta"><span>0</span><span>≤ 8.0</span><span>12.0</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sp-compare-strip">
+            <div class="sp-compare-cell">
+              <span class="sp-compare-label">迎宾全亮（100% 满载）</span>
+              <span class="sp-compare-val mono">Feu 6.45 · 113 W</span>
+            </div>
+            <div class="sp-compare-cell">
+              <span class="sp-compare-label">品鉴预设（C1 灯槽降至 35%）</span>
+              <span class="sp-compare-val mono">Feu 3.40 (PASS) · 63.5 W</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-slide-foot">
+          <span>依据：run_20261202_101404 · 线性叠加闭合偏差 0.11%</span>
+          <span>VUILD Hairline KPI Band</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 04: 认知边界与决策页 -->
+      <section class="sp-slide"
+               data-frame="04"
+               data-frame-title="方向与边界 · 本次会议确认项"
+               data-chapter="04 方向与边界"
+               data-notes="收尾页直接对应甲方决策清单：左边是要今天拍板的 3 件事，右边明确告知本阶段仿真的误差边界与非实施声明，建立专业信任。"
+               data-sources="阶段决策清单 V05 | 物理仿真误差边界说明 | 后续深化工作计划">
+        <div class="sp-slide-top">
+          <div class="sp-slide-kicker">
+            <span class="sp-slide-num">04</span>
+            <span class="sp-eyebrow">DECISION &amp; EPISTEMIC BOUNDARY · 拍板清单</span>
+          </div>
+          <span class="sp-stamp">待确认决策</span>
+        </div>
+
+        <div class="sp-slide-main">
+          <h2 class="sp-slide-title">
+            请确认以下三项口径，随即进入深化图纸与样板段打样。
+          </h2>
+
+          <div class="sp-epistemic-split" data-block-id="s4-epistemic" data-primitive="epistemic-split@1.0">
+            <div class="sp-epistemic-col">
+              <div class="sp-epistemic-label">01 · 开发与设计判断（请本次确认）</div>
+              <ul class="sp-decision-list">
+                <li><strong>锁定默认开机场景</strong>：将“品鉴预设（C1 35%）”设为日常默认，全亮仅用于迎宾与清洁验收。</li>
+                <li><strong>维持首开区 70 m 界面</strong>：不扩大一期硬装铺开面，将预算集中于关键节点光环境与饰面品质。</li>
+                <li><strong>补测木饰面实样</strong>：深化前由施工方提供 M4 橡木实样复测反射率，再定稿最终灯具配光。</li>
+              </ul>
+            </div>
+            <div class="sp-epistemic-col">
+              <div class="sp-epistemic-label">02 · 解释边界与置信声明</div>
+              <p class="sp-epistemic-text">
+                本册全部物理指标基于当前图纸版本与 <span class="mono">Radiance L3</span>（<span class="mono">-ab 3</span>）预设反射率计算，现场存在 <span class="mono">±15–20%</span> 综合偏差。
+              </p>
+              <p class="sp-epistemic-text" style="margin-top: 12px;">
+                本演示文稿仅用于阶段方向拍板与专业边界沟通，不构成施工图实施依据、竣工验收承诺或工程造价结算文件。
+              </p>
+            </div>
+          </div>
+
+          <div class="sp-evidence-foot">
+            <span>下步节点：确认后 5 个工作日内提交深化条件图与样板测试单</span>
+            <span>SCHEMA: STUDIO-PRESS / DECK-STARTER@1.0</span>
+          </div>
+        </div>
+
+        <div class="sp-slide-foot">
+          <span>依据：阶段决策清单 V05 · 物理误差边界声明</span>
+          <span>THE END · 04 / 04</span>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 交互抽屉：目录 T -->
+    <aside class="sp-drawer" id="sp-drawer-toc" aria-label="幻灯片目录">
+      <div class="sp-drawer-head">
+        <span class="sp-drawer-title">目录索引 · TABLE OF CONTENTS (T)</span>
+        <button type="button" class="sp-deck-btn" data-close-drawer>关闭 ESC</button>
+      </div>
+      <div class="sp-toc-grid" id="sp-toc-list"></div>
+    </aside>
+
+    <!-- 交互抽屉：讲述稿 N -->
+    <aside class="sp-drawer" id="sp-drawer-notes" aria-label="讲者讲述稿">
+      <div class="sp-drawer-head">
+        <span class="sp-drawer-title">讲者讲述稿 · SPEAKER NOTES (N)</span>
+        <button type="button" class="sp-deck-btn" data-close-drawer>关闭 ESC</button>
+      </div>
+      <p class="sp-drawer-prose" id="sp-notes-body"></p>
+    </aside>
+
+    <!-- 交互抽屉：证据依据 S -->
+    <aside class="sp-drawer" id="sp-drawer-sources" aria-label="证据溯源清单">
+      <div class="sp-drawer-head">
+        <span class="sp-drawer-title">当前帧证据溯源 · EVIDENCE SOURCES (S)</span>
+        <button type="button" class="sp-deck-btn" data-close-drawer>关闭 ESC</button>
+      </div>
+      <ul class="sp-source-list" id="sp-sources-body"></ul>
+    </aside>
+
+    <!-- 底部演示控制条 -->
+    <footer class="sp-deck-bar" aria-label="演示控制工具条">
+      <div class="sp-deck-bar-group">
+        <button type="button" class="sp-deck-btn" id="sp-btn-prev" aria-label="上一页">← 上页</button>
+        <span class="sp-deck-counter num" id="sp-slide-counter">01 / 04</span>
+        <button type="button" class="sp-deck-btn" id="sp-btn-next" aria-label="下一页">下页 →</button>
+      </div>
+
+      <div class="sp-deck-bar-group">
+        <button type="button" class="sp-deck-btn" data-drawer="toc">目录 T</button>
+        <button type="button" class="sp-deck-btn" data-drawer="notes">讲述稿 N</button>
+        <button type="button" class="sp-deck-btn" data-drawer="sources">依据 S</button>
+        <button type="button" class="sp-deck-btn" id="sp-btn-full">全屏 F</button>
+        <button type="button" class="sp-deck-btn" id="sp-btn-print">打印 P</button>
+      </div>
+
+      <div class="sp-deck-bar-group">
+        <button type="button" class="sp-deck-timer num" id="sp-timer" title="点击暂停/继续，双击归零">00:00</button>
+      </div>
+    </footer>
+
+  </main>
+
+  <script src="../../03-workbench/review-overlay.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var shell = document.querySelector(".sp-deck-shell");
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".sp-slide"));
+      var chapterBtns = Array.prototype.slice.call(document.querySelectorAll("[data-goto-slide]"));
+      var counterEl = document.getElementById("sp-slide-counter");
+      var tocList = document.getElementById("sp-toc-list");
+      var notesBody = document.getElementById("sp-notes-body");
+      var sourcesBody = document.getElementById("sp-sources-body");
+      var timerBtn = document.getElementById("sp-timer");
+
+      var drawers = {
+        toc: document.getElementById("sp-drawer-toc"),
+        notes: document.getElementById("sp-drawer-notes"),
+        sources: document.getElementById("sp-drawer-sources")
+      };
+
+      var currentIndex = 0;
+      var activeDrawer = null;
+      var seconds = 0;
+      var timerPaused = false;
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      function buildToc() {
+        tocList.innerHTML = "";
+        slides.forEach(function (slide, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "sp-toc-item" + (idx === currentIndex ? " is-active" : "");
+          var num = slide.getAttribute("data-frame") || pad2(idx + 1);
+          var ch = slide.getAttribute("data-chapter") || "";
+          var title = slide.getAttribute("data-frame-title") || ("Slide " + num);
+          btn.innerHTML =
+            '<span class="sp-toc-meta">SLIDE ' + num + " · " + ch + "</span>" +
+            '<span class="sp-toc-name">' + title + "</span>";
+          btn.addEventListener("click", function () {
+            goTo(idx);
+            closeDrawers();
+          });
+          tocList.appendChild(btn);
+        });
+      }
+
+      function updateDrawerContent() {
+        var slide = slides[currentIndex];
+        if (!slide) return;
+        notesBody.textContent = slide.getAttribute("data-notes") || "本页无附加讲述稿。";
+
+        var rawSources = (slide.getAttribute("data-sources") || "").split("|");
+        sourcesBody.innerHTML = "";
+        rawSources.forEach(function (src) {
+          var clean = src.trim();
+          if (!clean) return;
+          var li = document.createElement("li");
+          li.textContent = clean;
+          sourcesBody.appendChild(li);
+        });
+
+        var items = tocList.querySelectorAll(".sp-toc-item");
+        items.forEach(function (el, idx) {
+          el.classList.toggle("is-active", idx === currentIndex);
+        });
+      }
+
+      function goTo(index) {
+        if (index < 0) index = 0;
+        if (index >= slides.length) index = slides.length - 1;
+        currentIndex = index;
+
+        slides.forEach(function (s, idx) {
+          s.classList.toggle("is-active", idx === currentIndex);
+        });
+        chapterBtns.forEach(function (btn, idx) {
+          btn.classList.toggle("is-active", idx === currentIndex);
+        });
+        counterEl.textContent = pad2(currentIndex + 1) + " / " + pad2(slides.length);
+        updateDrawerContent();
+
+        try {
+          history.replaceState(null, "", "#slide-" + (currentIndex + 1));
+        } catch (e) {}
+      }
+
+      function closeDrawers() {
+        activeDrawer = null;
+        Object.keys(drawers).forEach(function (key) {
+          drawers[key].classList.remove("is-open");
+        });
+        document.querySelectorAll("[data-drawer]").forEach(function (btn) {
+          btn.classList.remove("is-active");
+        });
+      }
+
+      function toggleDrawer(name) {
+        if (activeDrawer === name) {
+          closeDrawers();
+          return;
+        }
+        closeDrawers();
+        if (drawers[name]) {
+          activeDrawer = name;
+          drawers[name].classList.add("is-open");
+          var btn = document.querySelector('[data-drawer="' + name + '"]');
+          if (btn) btn.classList.add("is-active");
+          updateDrawerContent();
+        }
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          if (shell.requestFullscreen) shell.requestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen();
+        }
+      }
+
+      function formatTime(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return pad2(m) + ":" + pad2(s);
+      }
+
+      setInterval(function () {
+        if (timerPaused) return;
+        seconds += 1;
+        timerBtn.textContent = formatTime(seconds);
+      }, 1000);
+
+      timerBtn.addEventListener("click", function () {
+        timerPaused = !timerPaused;
+        timerBtn.classList.toggle("is-paused", timerPaused);
+      });
+
+      timerBtn.addEventListener("dblclick", function () {
+        seconds = 0;
+        timerBtn.textContent = "00:00";
+      });
+
+      chapterBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = parseInt(btn.getAttribute("data-goto-slide"), 10);
+          if (!isNaN(idx)) goTo(idx);
+        });
+      });
+
+      document.getElementById("sp-btn-prev").addEventListener("click", function () { goTo(currentIndex - 1); });
+      document.getElementById("sp-btn-next").addEventListener("click", function () { goTo(currentIndex + 1); });
+      document.getElementById("sp-btn-full").addEventListener("click", toggleFullscreen);
+      document.getElementById("sp-btn-print").addEventListener("click", function () { window.print(); });
+
+      document.querySelectorAll("[data-drawer]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          toggleDrawer(btn.getAttribute("data-drawer"));
+        });
+      });
+
+      document.querySelectorAll("[data-close-drawer]").forEach(function (btn) {
+        btn.addEventListener("click", closeDrawers);
+      });
+
+      document.addEventListener("keydown", function (e) {
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        var key = e.key;
+        if (key === "ArrowRight" || key === "PageDown" || key === " ") {
+          e.preventDefault();
+          goTo(currentIndex + 1);
+        } else if (key === "ArrowLeft" || key === "PageUp") {
+          e.preventDefault();
+          goTo(currentIndex - 1);
+        } else if (key === "Home") {
+          e.preventDefault();
+          goTo(0);
+        } else if (key === "End") {
+          e.preventDefault();
+          goTo(slides.length - 1);
+        } else if (key === "t" || key === "T") {
+          e.preventDefault();
+          toggleDrawer("toc");
+        } else if (key === "n" || key === "N") {
+          e.preventDefault();
+          toggleDrawer("notes");
+        } else if (key === "s" || key === "S") {
+          e.preventDefault();
+          toggleDrawer("sources");
+        } else if (key === "f" || key === "F") {
+          e.preventDefault();
+          toggleFullscreen();
+        } else if (key === "p" || key === "P") {
+          e.preventDefault();
+          window.print();
+        } else if (key === "Escape") {
+          closeDrawers();
+        }
+      });
+
+      // Reset font-weight for strong tags to prevent AP-01 bold violation
+      buildToc();
+      var hashMatch = (location.hash || "").match(/^#slide-(\d+)$/);
+      if (hashMatch) {
+        var initial = parseInt(hashMatch[1], 10) - 1;
+        if (initial >= 0 && initial < slides.length) currentIndex = initial;
+      }
+      goTo(currentIndex);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 640 360"
+     width="640"
+     height="360"
+     role="img"
+     aria-label="建筑三段空间组织与两阶段建设分期标尺图"
+     data-primitive="staging-diagram@1.0">
+  <style>
+    .sd-bg { fill: var(--surface-elevated, #ffffff); }
+    .sd-datum { stroke: var(--hairline, #b2b2b2); stroke-width: 1; fill: none; }
+    .sd-datum-base { stroke: var(--ink-primary, #0f0e12); stroke-width: 1.4; fill: none; }
+    .sd-datum-key { stroke: var(--accent-rule, #0f0e12); stroke-width: 1.8; fill: none; }
+    .sd-mass { fill: none; stroke: var(--ink-primary, #0f0e12); stroke-width: 1.25; }
+    .sd-mass-sub { fill: var(--surface-elevated, #ffffff); stroke: var(--ink-primary, #0f0e12); stroke-width: 1; }
+    .sd-grid-line { stroke: var(--hairline, #b2b2b2); stroke-width: 0.9; stroke-opacity: 0.65; }
+    .sd-zone-a { fill: var(--ink-primary, #0f0e12); fill-opacity: 0.04; }
+    .sd-zone-b { fill: var(--ink-primary, #0f0e12); fill-opacity: 0.08; }
+    .sd-stage-primary { fill: var(--accent-rule, #0f0e12); fill-opacity: 0.09; }
+    .sd-label {
+      font-family: var(--font-sans, "Noto Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif);
+      font-size: 13px;
+      font-weight: 500;
+      fill: var(--ink-primary, #0f0e12);
+    }
+    .sd-sub {
+      font-family: var(--font-sans, "Noto Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif);
+      font-size: 13px;
+      font-weight: 400;
+      fill: var(--ink-muted, #595959);
+    }
+    .sd-mono {
+      font-family: var(--font-mono, "Noto Sans Mono", "IBM Plex Mono", monospace);
+      font-size: 13px;
+      font-weight: 400;
+      fill: var(--ink-muted, #595959);
+    }
+    .sd-accent-text {
+      font-family: var(--font-sans, "Noto Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif);
+      font-size: 13px;
+      font-weight: 500;
+      fill: var(--accent-rule, #0f0e12);
+    }
+    .sd-accent-mono {
+      font-family: var(--font-mono, "Noto Sans Mono", "IBM Plex Mono", monospace);
+      font-size: 13px;
+      font-weight: 500;
+      fill: var(--accent-rule, #0f0e12);
+    }
+    .sd-dot { fill: var(--accent-rule, #0f0e12); }
+  </style>
+
+  <!-- Canvas Background -->
+  <rect x="0" y="0" width="640" height="360" class="sd-bg" />
+
+  <!-- Layer 1: Horizontal Elevation Datums -->
+  <g id="layer-datums">
+    <line x1="20" y1="36" x2="620" y2="36" class="sd-datum" />
+    <line x1="20" y1="118" x2="620" y2="118" class="sd-datum" />
+    <line x1="20" y1="188" x2="620" y2="188" class="sd-datum-key" />
+    <line x1="20" y1="246" x2="620" y2="246" class="sd-datum" />
+    <line x1="20" y1="322" x2="620" y2="322" class="sd-datum-base" />
+  </g>
+
+  <!-- Layer 2: Left Spatial Organization Column -->
+  <g id="layer-zones-left">
+    <rect x="20" y="36" width="144" height="82" class="sd-zone-a" />
+    <rect x="20" y="118" width="144" height="128" class="sd-zone-b" />
+    <rect x="20" y="246" width="144" height="76" class="sd-zone-a" />
+
+    <text x="34" y="72" class="sd-label">高区总部单元</text>
+    <text x="34" y="94" class="sd-sub">远期拓展层</text>
+
+    <text x="34" y="176" class="sd-label">中区共享单元</text>
+    <text x="34" y="198" class="sd-sub">核心功能区间</text>
+
+    <text x="34" y="280" class="sd-label">低区公共裙房</text>
+    <text x="34" y="302" class="sd-sub">城市首层界面</text>
+  </g>
+
+  <!-- Layer 3: Center Architectural Massing Wireframe -->
+  <g id="layer-massing-center">
+    <rect x="262" y="36" width="106" height="286" class="sd-mass" />
+    <line x1="290" y1="36" x2="290" y2="322" class="sd-grid-line" />
+    <line x1="318" y1="36" x2="318" y2="322" class="sd-grid-line" />
+    <line x1="344" y1="36" x2="344" y2="322" class="sd-grid-line" />
+
+    <!-- Cantilevered volume & podium -->
+    <rect x="242" y="96" width="34" height="44" class="sd-mass-sub" />
+    <rect x="350" y="204" width="52" height="118" class="sd-mass" />
+
+    <!-- Key staging intersection datum node -->
+    <circle cx="262" cy="188" r="4" class="sd-dot" />
+    <circle cx="368" cy="188" r="4" class="sd-dot" />
+  </g>
+
+  <!-- Layer 4: Elevation Callouts -->
+  <g id="layer-elevations">
+    <text x="176" y="30" class="sd-mono">149.9 m</text>
+    <text x="176" y="112" class="sd-mono">100.0 m</text>
+    <text x="176" y="240" class="sd-mono">50.0 m</text>
+    <text x="176" y="344" class="sd-mono">±0.000 m</text>
+    <text x="378" y="180" class="sd-accent-mono">70.0 m</text>
+  </g>
+
+  <!-- Layer 5: Right Construction Staging Column -->
+  <g id="layer-staging-right">
+    <rect x="464" y="36" width="156" height="152" class="sd-zone-a" />
+    <rect x="464" y="188" width="156" height="134" class="sd-stage-primary" />
+
+    <text x="478" y="102" class="sd-label">阶段二 · 预留续建</text>
+    <text x="478" y="124" class="sd-sub">条件成熟后实施上部</text>
+
+    <text x="478" y="244" class="sd-accent-text">阶段一 · 优先实施</text>
+    <text x="478" y="266" class="sd-sub">70 m 内形成完整界面</text>
+  </g>
+</svg>

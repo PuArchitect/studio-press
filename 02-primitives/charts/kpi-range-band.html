@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-archetype="report" data-vocab="mono-grid" data-accent="mono" data-radius="sharp" data-view="final">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studio Press 原语标本 — kpi-range-band@1.0</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var ds = document.documentElement.dataset;
+      ["vocab", "accent", "radius", "view"].forEach(function (k) {
+        var v = p.get(k);
+        if (v) ds[k] = v;
+      });
+      var ac = p.get("accentColor");
+      if (ac) {
+        var hex = ac.charAt(0) === "#" ? ac : "#" + ac;
+        if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+          document.documentElement.style.setProperty("--accent-custom", hex);
+        }
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../01-vocabularies/_base.css" />
+  <link rel="stylesheet" href="../../01-vocabularies/mono-grid/theme.css" />
+  <link rel="stylesheet" href="../../01-vocabularies/stone-editorial/theme.css" />
+  <style>
+    @layer components {
+      strong, b {
+        font-weight: var(--fw-medium);
+      }
+
+      .sp-spec-head {
+        padding-top: var(--sp-7);
+        padding-bottom: var(--sp-5);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--sp-4);
+      }
+
+      .sp-spec-lead {
+        margin-top: var(--sp-3);
+        font-size: var(--fs-body);
+        line-height: 1.68;
+        color: var(--ink-secondary);
+        max-width: var(--measure-prose);
+      }
+
+      .sp-spec-section {
+        padding-block: var(--sp-6);
+        border-bottom: var(--rule-thin) solid var(--hairline-soft);
+      }
+
+      .sp-spec-section:last-of-type {
+        border-bottom: none;
+      }
+
+      .sp-spec-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        margin-bottom: var(--sp-5);
+      }
+
+      .sp-kpi-band--2col {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sp-range-meta {
+        font-size: var(--fs-micro);
+      }
+
+      .sp-accent-line { stroke: var(--accent-rule); }
+      .sp-accent-fill { fill: var(--accent-rule); }
+
+      .sp-code-box {
+        border: var(--rule-thin) solid var(--hairline);
+        background: var(--surface-subtle);
+      }
+
+      .sp-code-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--sp-2) var(--sp-4);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+        background: var(--surface-elevated);
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: var(--ink-muted);
+      }
+
+      .sp-code-pre {
+        margin: 0;
+        padding: var(--sp-4);
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        line-height: 1.65;
+        color: var(--ink-primary);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="sp-page">
+
+    <header class="sp-spec-head">
+      <div>
+        <div class="sp-eyebrow">PRIMITIVE · CHARTS &amp; METRICS</div>
+        <h1 class="sp-display-title" style="margin-top: 8px;">kpi-range-band@1.0</h1>
+        <p class="sp-spec-lead">
+          VUILD 式无框细线 KPI 横向带与内联 SVG 目标区间标尺（Bullet Range Gauge）。根除孤立裸数（AP-05）与数值单位抢戏（AP-06），依赖 <span class="mono">_base.css</span>，采用所有权拷贝直接粘贴进目标项目。
+        </p>
+      </div>
+      <div class="sp-chip-row">
+        <span class="sp-stamp">0px SHARP</span>
+        <span class="sp-badge sp-badge--info">OWNERSHIP COPY</span>
+      </div>
+    </header>
+
+    <!-- 实时预览 01：四栏标准带 + 场景联动 -->
+    <section class="sp-spec-section">
+      <div class="sp-section-head">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">01</span>
+          <span class="sp-section-title">四栏无框细线 KPI 带（标准主态）</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>data-primitive="kpi-range-band@1.0"</span>
+        </div>
+      </div>
+
+      <div class="sp-spec-toolbar">
+        <div class="sp-chip-row" data-scene-tabs>
+          <button type="button" class="sp-chip is-active" data-scene="welcome">场景 1 · 迎宾全亮</button>
+          <button type="button" class="sp-chip" data-scene="tasting">场景 2 · 雪茄品鉴</button>
+          <button type="button" class="sp-chip" data-scene="cinema">场景 3 · 深夜观影</button>
+        </div>
+        <span class="mono" style="font-size: var(--fs-micro); color: var(--ink-muted);">切换场景检验 SVG 指针与徽标联动</span>
+      </div>
+
+      <!-- ===== COPY START: kpi-range-band@1.0 ===== -->
+      <div class="sp-kpi-band" data-primitive="kpi-range-band@1.0">
+        <div class="sp-kpi-cell">
+          <div class="sp-kpi-top">
+            <div>
+              <div class="sp-kpi-label">工作面平均照度 E_av</div>
+              <div class="sp-kpi-sub">活动区 142.9 · Min 8.0</div>
+            </div>
+            <span class="sp-badge sp-badge--pass" data-kpi-badge="eav">PASS</span>
+          </div>
+          <div class="sp-kpi-val" data-kpi-val="eav">120.7<span class="sp-unit">lx</span></div>
+          <div class="sp-range-gauge">
+            <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="目标区间 75 至 150 lx">
+              <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+              <rect x="68" y="3" width="68" height="8" fill="currentColor" fill-opacity="0.14" />
+              <line x1="109" y1="0" x2="109" y2="14" class="sp-accent-line" stroke-width="2" data-gauge-pin="eav" />
+            </svg>
+            <div class="sp-range-meta"><span>0</span><span>目标 75–150</span><span>200</span></div>
+          </div>
+        </div>
+
+        <div class="sp-kpi-cell">
+          <div class="sp-kpi-top">
+            <div>
+              <div class="sp-kpi-label">心理照度氛围 Feu</div>
+              <div class="sp-kpi-sub">L_g 8.04 cd/m² · 暗调</div>
+            </div>
+            <span class="sp-badge sp-badge--fail" data-kpi-badge="feu">FAIL</span>
+          </div>
+          <div class="sp-kpi-val" data-kpi-val="feu">6.45<span class="sp-unit">Feu</span></div>
+          <div class="sp-range-gauge">
+            <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="目标区间 1.8 至 4.3 Feu">
+              <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+              <rect x="40" y="3" width="56" height="8" fill="currentColor" fill-opacity="0.14" />
+              <line x1="145" y1="0" x2="145" y2="14" class="sp-accent-line" stroke-width="2" data-gauge-pin="feu" />
+            </svg>
+            <div class="sp-range-meta"><span>0</span><span>目标 1.8–4.3</span><span>8.0</span></div>
+          </div>
+        </div>
+
+        <div class="sp-kpi-cell">
+          <div class="sp-kpi-top">
+            <div>
+              <div class="sp-kpi-label">照度均匀度 U0</div>
+              <div class="sp-kpi-sub">重点比 9.4 : 1</div>
+            </div>
+            <span class="sp-badge sp-badge--warn" data-kpi-badge="u0">WARN</span>
+          </div>
+          <div class="sp-kpi-val" data-kpi-val="u0">0.09<span class="sp-unit">ratio</span></div>
+          <div class="sp-range-gauge">
+            <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="均匀度对比">
+              <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+              <rect x="18" y="3" width="54" height="8" fill="currentColor" fill-opacity="0.14" />
+              <line x1="27" y1="0" x2="27" y2="14" class="sp-accent-line" stroke-width="2" data-gauge-pin="u0" />
+            </svg>
+            <div class="sp-range-meta"><span>0</span><span>层次对比</span><span>0.60</span></div>
+          </div>
+        </div>
+
+        <div class="sp-kpi-cell">
+          <div class="sp-kpi-top">
+            <div>
+              <div class="sp-kpi-label">照明功率密度 LPD</div>
+              <div class="sp-kpi-sub">113 W / 20.35 m²</div>
+            </div>
+            <span class="sp-badge sp-badge--pass" data-kpi-badge="lpd">PASS</span>
+          </div>
+          <div class="sp-kpi-val" data-kpi-val="lpd">5.55<span class="sp-unit">W/m²</span></div>
+          <div class="sp-range-gauge">
+            <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="限值 8.0 W/m²">
+              <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+              <rect x="0" y="3" width="120" height="8" fill="currentColor" fill-opacity="0.14" />
+              <line x1="83" y1="0" x2="83" y2="14" class="sp-accent-line" stroke-width="2" data-gauge-pin="lpd" />
+            </svg>
+            <div class="sp-range-meta"><span>0</span><span>限值 ≤ 8.0</span><span>12.0</span></div>
+          </div>
+        </div>
+      </div>
+      <!-- ===== COPY END: kpi-range-band@1.0 ===== -->
+    </section>
+
+    <!-- 实时预览 02：两栏紧凑变体 -->
+    <section class="sp-spec-section">
+      <div class="sp-section-head">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">02</span>
+          <span class="sp-section-title">两栏紧凑变体（适用于 Brief 或单页对照）</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>.sp-kpi-band.sp-kpi-band--2col</span>
+        </div>
+      </div>
+
+      <div class="sp-kpi-band sp-kpi-band--2col" data-primitive="kpi-range-band@1.0">
+        <div class="sp-kpi-cell">
+          <div class="sp-kpi-top">
+            <div>
+              <div class="sp-kpi-label">线性叠加闭合偏差</div>
+              <div class="sp-kpi-sub">5 回路分项求和 vs 联合仿真</div>
+            </div>
+            <span class="sp-badge sp-badge--pass">PASS</span>
+          </div>
+          <div class="sp-kpi-val">0.11<span class="sp-unit">%</span></div>
+          <div class="sp-range-gauge">
+            <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="偏差容许上限 2.0%">
+              <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+              <rect x="0" y="3" width="90" height="8" fill="currentColor" fill-opacity="0.14" />
+              <line x1="5" y1="0" x2="5" y2="14" class="sp-accent-line" stroke-width="2" />
+            </svg>
+            <div class="sp-range-meta"><span>0%</span><span>容差 ≤ 2.0%</span><span>4.0%</span></div>
+          </div>
+        </div>
+
+        <div class="sp-kpi-cell">
+          <div class="sp-kpi-top">
+            <div>
+              <div class="sp-kpi-label">L3 / L2 照度比值</div>
+              <div class="sp-kpi-sub">Radiance 物理场 vs 流明法估算</div>
+            </div>
+            <span class="sp-badge sp-badge--info">CALIBRATED</span>
+          </div>
+          <div class="sp-kpi-val">0.68<span class="sp-unit">ratio</span></div>
+          <div class="sp-range-gauge">
+            <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="合理折减区间 0.60 至 0.85">
+              <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+              <rect x="90" y="3" width="45" height="8" fill="currentColor" fill-opacity="0.14" />
+              <line x1="102" y1="0" x2="102" y2="14" class="sp-accent-line" stroke-width="2" />
+            </svg>
+            <div class="sp-range-meta"><span>0.0</span><span>暗饰面折减 0.60–0.85</span><span>1.2</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 所有权拷贝源码片段 -->
+    <section class="sp-spec-section">
+      <div class="sp-section-head">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">03</span>
+          <span class="sp-section-title">所有权拷贝源码模板（单单元骨架）</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>HTML5 + Inline SVG</span>
+        </div>
+      </div>
+
+      <div class="sp-code-box">
+        <div class="sp-code-bar">
+          <span>snippet: kpi-range-band@1.0</span>
+          <button type="button" class="sp-chip" id="sp-copy-btn">复制源码</button>
+        </div>
+        <pre class="sp-code-pre"><code id="sp-snippet-code">&lt;div class="sp-kpi-band" data-primitive="kpi-range-band@1.0"&gt;
+  &lt;div class="sp-kpi-cell"&gt;
+    &lt;div class="sp-kpi-top"&gt;
+      &lt;div&gt;
+        &lt;div class="sp-kpi-label"&gt;指标名称&lt;/div&gt;
+        &lt;div class="sp-kpi-sub"&gt;口径补充说明&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;span class="sp-badge sp-badge--pass"&gt;PASS&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class="sp-kpi-val"&gt;120.7&lt;span class="sp-unit"&gt;lx&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="sp-range-gauge"&gt;
+      &lt;svg viewBox="0 0 180 14" width="100%" height="14" aria-label="目标区间 75 至 150 lx"&gt;
+        &lt;line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" /&gt;
+        &lt;rect x="68" y="3" width="68" height="8" fill="currentColor" fill-opacity="0.14" /&gt;
+        &lt;line x1="109" y1="0" x2="109" y2="14" stroke="var(--accent-rule)" stroke-width="2" /&gt;
+      &lt;/svg&gt;
+      &lt;div class="sp-range-meta"&gt;&lt;span&gt;0&lt;/span&gt;&lt;span&gt;目标 75–150&lt;/span&gt;&lt;span&gt;200&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      var SCENES = {
+        welcome: {
+          eav: { val: "120.7", unit: "lx", badge: "PASS", cls: "sp-badge--pass", pin: 109 },
+          feu: { val: "6.45", unit: "Feu", badge: "FAIL", cls: "sp-badge--fail", pin: 145 },
+          u0:  { val: "0.09", unit: "ratio", badge: "WARN", cls: "sp-badge--warn", pin: 27 },
+          lpd: { val: "5.55", unit: "W/m²", badge: "PASS", cls: "sp-badge--pass", pin: 83 }
+        },
+        tasting: {
+          eav: { val: "84.2", unit: "lx", badge: "PASS", cls: "sp-badge--pass", pin: 76 },
+          feu: { val: "3.40", unit: "Feu", badge: "PASS", cls: "sp-badge--pass", pin: 77 },
+          u0:  { val: "0.14", unit: "ratio", badge: "PASS", cls: "sp-badge--pass", pin: 42 },
+          lpd: { val: "3.12", unit: "W/m²", badge: "PASS", cls: "sp-badge--pass", pin: 47 }
+        },
+        cinema: {
+          eav: { val: "28.5", unit: "lx", badge: "INFO", cls: "sp-badge--info", pin: 26 },
+          feu: { val: "1.95", unit: "Feu", badge: "PASS", cls: "sp-badge--pass", pin: 44 },
+          u0:  { val: "0.06", unit: "ratio", badge: "WARN", cls: "sp-badge--warn", pin: 18 },
+          lpd: { val: "1.40", unit: "W/m²", badge: "PASS", cls: "sp-badge--pass", pin: 21 }
+        }
+      };
+
+      document.querySelectorAll("[data-scene]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-scene");
+          var data = SCENES[key];
+          if (!data) return;
+          document.querySelectorAll("[data-scene]").forEach(function (b) {
+            b.classList.toggle("is-active", b === btn);
+          });
+          Object.keys(data).forEach(function (metric) {
+            var m = data[metric];
+            var valEl = document.querySelector('[data-kpi-val="' + metric + '"]');
+            var badgeEl = document.querySelector('[data-kpi-badge="' + metric + '"]');
+            var pinEl = document.querySelector('[data-gauge-pin="' + metric + '"]');
+            if (valEl) valEl.innerHTML = m.val + '<span class="sp-unit">' + m.unit + "</span>";
+            if (badgeEl) {
+              badgeEl.textContent = m.badge;
+              badgeEl.className = "sp-badge " + m.cls;
+            }
+            if (pinEl) {
+              pinEl.setAttribute("x1", String(m.pin));
+              pinEl.setAttribute("x2", String(m.pin));
+            }
+          });
+        });
+      });
+
+      var copyBtn = document.getElementById("sp-copy-btn");
+      var snippet = document.getElementById("sp-snippet-code");
+      if (copyBtn && snippet) {
+        copyBtn.addEventListener("click", function () {
+          var text = snippet.textContent || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              copyBtn.textContent = "已复制";
+              setTimeout(function () { copyBtn.textContent = "复制源码"; }, 1800);
+            }).catch(function () {});
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

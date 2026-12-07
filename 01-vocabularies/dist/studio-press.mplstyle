@@ -1,0 +1,111 @@
+# ============================================================================
+# Studio Press — Matplotlib Craft Stylesheet (mono-grid v0.1)
+# Single-Source External Sync Pack for Python Scientific & Engineering Plots
+#
+# Usage:
+#   import matplotlib.pyplot as plt
+#   plt.style.use("path/to/studio-press.mplstyle")
+#
+# Craft Contract (00-protocol/constitution.md & AP-01..AP-17):
+#   - Pure white canvas (#ffffff), monochrome-first palette, 1 restrained
+#     surgical accent slot (#d93025) as 5th cycler fallback only.
+#   - Zero top/right spines; crisp 0.8pt hairline left/bottom spines (#b2b2b2).
+#   - Subtle horizontal-only grid (#e2e2e2, 0.6pt) behind data layer.
+#   - Accessible tick labels (#595959, WCAG AA > 6.3:1 on white) at 10pt.
+#   - Normal weights only (NO bold 700+); sharp 0px legend box (fancybox: False).
+#   - Strip internal titles (AP-07): let HTML .sp-figure own figure numbers,
+#     colorbar explanations, and captions.
+# ============================================================================
+
+# --- Typography & CJK Support ---
+font.family: sans-serif
+font.sans-serif: Noto Sans SC, Microsoft YaHei, SimHei, DejaVu Sans, sans-serif
+font.weight: normal
+font.size: 10.5
+axes.unicode_minus: False
+
+# --- Canvas & Surfaces ---
+figure.facecolor: ffffff
+figure.edgecolor: ffffff
+figure.dpi: 120
+axes.facecolor: ffffff
+
+# --- Hairline Spines & Frame Discipline ---
+axes.spines.top: False
+axes.spines.right: False
+axes.spines.left: True
+axes.spines.bottom: True
+axes.edgecolor: b2b2b2
+axes.linewidth: 0.8
+
+# --- Subtle Horizontal-Only Grid ---
+axes.grid: True
+axes.grid.axis: y
+axes.grid.which: major
+axes.axisbelow: True
+grid.color: e2e2e2
+grid.linewidth: 0.6
+grid.linestyle: -
+grid.alpha: 1.0
+
+# --- Titles & Axis Labels (No Bold; Prefer HTML .sp-figure for Main Titles) ---
+axes.titleweight: normal
+axes.titlesize: 11.5
+axes.titlecolor: 0f0e12
+axes.titlelocation: left
+axes.titlepad: 10
+axes.labelcolor: 3f3f46
+axes.labelsize: 10
+axes.labelweight: normal
+axes.labelpad: 6
+text.color: 0f0e12
+
+# --- Accessible Muted Ticks (#595959, 10pt) ---
+xtick.color: 595959
+ytick.color: 595959
+xtick.labelcolor: 595959
+ytick.labelcolor: 595959
+xtick.labelsize: 10
+ytick.labelsize: 10
+xtick.direction: out
+ytick.direction: out
+xtick.major.size: 3.5
+ytick.major.size: 3.5
+xtick.major.width: 0.8
+ytick.major.width: 0.8
+xtick.major.pad: 5
+ytick.major.pad: 5
+xtick.minor.visible: False
+ytick.minor.visible: False
+
+# --- Monochrome-First Restrained Color Cycler ---
+# 1: primary ink (#0f0e12)  2: muted AA (#595959)  3: mid gray (#8c8c8c)
+# 4: hairline (#b2b2b2)     5: surgical accent (#d93025)
+axes.prop_cycle: cycler('color', ['0f0e12', '595959', '8c8c8c', 'b2b2b2', 'd93025'])
+
+# --- Lines, Bars & Patches ---
+lines.linewidth: 1.5
+lines.markersize: 4.5
+lines.solid_capstyle: butt
+patch.edgecolor: 0f0e12
+patch.linewidth: 0.8
+hatch.color: 595959
+hatch.linewidth: 0.6
+
+# --- Legend (Sharp 0px, Borderless by Default) ---
+legend.frameon: False
+legend.fancybox: False
+legend.facecolor: ffffff
+legend.edgecolor: b2b2b2
+legend.framealpha: 1.0
+legend.fontsize: 10
+legend.title_fontsize: 10
+
+# --- Export & Print Hygiene ---
+savefig.dpi: 200
+savefig.bbox: tight
+savefig.pad_inches: 0.08
+savefig.facecolor: ffffff
+savefig.edgecolor: none
+pdf.fonttype: 42
+svg.fonttype: none

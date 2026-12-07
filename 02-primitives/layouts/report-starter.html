@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-archetype="report" data-vocab="mono-grid" data-accent="mono" data-status-style="dot" data-radius="sharp" data-view="final">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studio Press — 交互研究与技术报告原型（Report Starter v1.0）</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var ds = document.documentElement.dataset;
+      ["vocab", "accent", "radius", "view", "archetype"].forEach(function (k) {
+        var v = p.get(k);
+        if (v) ds[k] = v;
+      });
+      var ac = p.get("accentColor");
+      if (ac) {
+        var hex = ac.charAt(0) === "#" ? ac : "#" + ac;
+        if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+          document.documentElement.style.setProperty("--accent-custom", hex);
+        }
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../01-vocabularies/_base.css" />
+  <link rel="stylesheet" href="../../01-vocabularies/mono-grid/theme.css" />
+  <link rel="stylesheet" href="../../01-vocabularies/stone-editorial/theme.css" />
+  <style>
+    @layer components {
+      strong, b {
+        font-weight: var(--fw-medium);
+      }
+
+      .sp-report-masthead {
+        padding-top: var(--sp-6);
+        padding-bottom: var(--sp-6);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+      }
+
+      .sp-report-title-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--sp-5);
+        margin-top: var(--sp-5);
+      }
+
+      .sp-report-subtitle {
+        margin-top: var(--sp-3);
+        font-size: var(--fs-body);
+        line-height: 1.68;
+        color: var(--ink-secondary);
+        max-width: var(--measure-prose);
+      }
+
+      .sp-report-meta-grid {
+        margin-top: var(--sp-5);
+        padding-top: var(--sp-4);
+        border-top: var(--rule-thin) solid var(--hairline-soft);
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--sp-4);
+      }
+
+      .sp-meta-k {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        font-weight: var(--fw-medium);
+        letter-spacing: var(--ls-micro);
+        color: var(--ink-muted);
+      }
+
+      .sp-meta-v {
+        margin-top: 4px;
+        font-size: var(--fs-sm);
+        color: var(--ink-primary);
+      }
+
+      /* Sticky Numbered Section Header on Screen */
+      .sp-section-head--sticky {
+        position: sticky;
+        top: 0;
+        z-index: 15;
+        background: var(--surface-canvas);
+      }
+
+      .sp-prose-stack > * + * {
+        margin-top: var(--sp-4);
+      }
+
+      .sp-prose {
+        font-size: var(--fs-body);
+        line-height: 1.68;
+        color: var(--ink-secondary);
+        max-width: var(--measure-prose);
+      }
+
+      .sp-stack-md > * + * {
+        margin-top: var(--sp-5);
+      }
+
+      /* Enforce 13px minimum floor on range meta */
+      .sp-range-meta {
+        font-size: var(--fs-micro);
+      }
+
+      .sp-accent-line { stroke: var(--accent-text, var(--accent-rule)); }
+      .sp-accent-fill { fill: var(--accent-text, var(--accent-rule)); }
+      .sp-accent-text { fill: var(--accent-rule); }
+
+      @media screen and (max-width: 900px) {
+        .sp-report-meta-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .sp-report-title-row {
+          flex-direction: column;
+        }
+      }
+    }
+
+    @layer print {
+      @page {
+        size: A4 portrait;
+        margin: 16mm 14mm 18mm 14mm;
+      }
+
+      @media print {
+        .sp-page {
+          max-width: none;
+          padding-inline: 0;
+        }
+
+        .sp-topbar-nav {
+          display: none;
+        }
+
+        .sp-section-head--sticky {
+          position: static;
+        }
+
+        .sp-frame {
+          padding-block: 14px;
+          break-inside: auto;
+          page-break-inside: auto;
+        }
+
+        .sp-report-masthead,
+        .sp-report-meta-grid,
+        .sp-kpi-band,
+        .sp-figure,
+        .sp-epistemic-split,
+        .sp-table tr {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+
+        .sp-section-head {
+          break-after: avoid;
+          page-break-after: avoid;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="sp-page">
+
+    <!-- 报头与章节导航 -->
+    <header class="sp-report-masthead" data-frame="00" data-frame-title="报告抬头与目录导航">
+      <nav class="sp-topbar" data-block-id="r0-topbar" data-primitive="topbar-2tier@1.0" aria-label="报告章节导航">
+        <div class="sp-topbar-primary">
+          <span class="sp-brand">studio press · technical report</span>
+          <div class="sp-topbar-meta">
+            <span>DOC: SP-RPT-2026-01</span>
+            <span>ARCHETYPE: REPORT</span>
+          </div>
+        </div>
+        <div class="sp-topbar-nav" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+          <a href="#sec-01" class="sp-topbar-nav-item is-active"><span>01. 核心指标</span><span>↘</span></a>
+          <a href="#sec-02" class="sp-topbar-nav-item"><span>02. 分析与图解</span><span>↘</span></a>
+          <a href="#sec-03" class="sp-topbar-nav-item"><span>03. 合规矩阵</span><span>↘</span></a>
+          <a href="#sec-04" class="sp-topbar-nav-item"><span>04. 认知边界</span><span>↘</span></a>
+        </div>
+      </nav>
+
+      <div class="sp-report-title-row" data-block-id="r0-title">
+        <div>
+          <div class="sp-eyebrow">TECHNICAL &amp; RESEARCH REPORT · 单源多端交付原型</div>
+          <h1 class="sp-display-title" style="margin-top: 10px;">
+            空间环境性能评估与分期实施技术报告
+          </h1>
+          <p class="sp-report-subtitle">
+            本模板适用于技术仿真、空间策略研究与项目总册。在桌面端提供吸顶编号章头与交互目录跳转，在导出 PDF 时自动收束为干净的 A4 竖版连续分页版式。
+          </p>
+        </div>
+        <div class="sp-chip-row">
+          <span class="sp-stamp">项目实测</span>
+        </div>
+      </div>
+
+      <div class="sp-report-meta-grid" data-block-id="r0-meta">
+        <div>
+          <div class="sp-meta-k">项目编号</div>
+          <div class="sp-meta-v mono">PRJ-2026-RPT01</div>
+        </div>
+        <div>
+          <div class="sp-meta-k">编制日期</div>
+          <div class="sp-meta-v mono">2026-12-04</div>
+        </div>
+        <div>
+          <div class="sp-meta-k">计算基准</div>
+          <div class="sp-meta-v">L3 物理仿真 · 现行双轨规范</div>
+        </div>
+        <div>
+          <div class="sp-meta-k">版本状态</div>
+          <div class="sp-meta-v">V1.0 · 阶段校核版</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 01: VUILD 无框细线 KPI 带 -->
+    <section id="sec-01" class="sp-frame" data-frame="01" data-chapter="01. 核心指标" data-frame-title="核心指标概览">
+      <div class="sp-section-head sp-section-head--sticky" data-primitive="section-head-numbered@1.0">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">01</span>
+          <span class="sp-section-title">核心性能指标与目标区间校核</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>KPI Summary &amp; Target Range</span>
+          <span class="sp-stamp">基准场景</span>
+        </div>
+      </div>
+
+      <div class="sp-stack-md">
+        <p class="sp-prose">
+          所有量化指标必须附带目标区间与达标判定，严禁孤立陈列裸数。下表呈现当前设计基准下的四项核心物理参数，并标示其在对应规范区间中的相对落点。
+        </p>
+
+        <div class="sp-kpi-band" data-block-id="r1-kpi" data-primitive="kpi-range-band@1.0">
+          <div class="sp-kpi-cell">
+            <div class="sp-kpi-top">
+              <div>
+                <div class="sp-kpi-label">平均照度 E_av</div>
+                <div class="sp-kpi-sub">活动区 142.9 · Min 8.0</div>
+              </div>
+              <span class="sp-badge sp-badge--pass">PASS</span>
+            </div>
+            <div class="sp-kpi-val">120.7<span class="sp-unit">lx</span></div>
+            <div class="sp-range-gauge">
+              <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="目标区间 75 至 150 lx">
+                <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+                <rect x="68" y="3" width="68" height="8" fill="currentColor" fill-opacity="0.14" />
+                <line x1="109" y1="0" x2="109" y2="14" class="sp-accent-line" stroke-width="2" />
+              </svg>
+              <div class="sp-range-meta"><span>0</span><span>目标 75–150</span><span>200</span></div>
+            </div>
+          </div>
+
+          <div class="sp-kpi-cell">
+            <div class="sp-kpi-top">
+              <div>
+                <div class="sp-kpi-label">心理氛围 Feu</div>
+                <div class="sp-kpi-sub">L_g 8.04 cd/m²</div>
+              </div>
+              <span class="sp-badge sp-badge--fail">FAIL</span>
+            </div>
+            <div class="sp-kpi-val">6.45<span class="sp-unit">Feu</span></div>
+            <div class="sp-range-gauge">
+              <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="目标区间 1.8 至 4.3 Feu">
+                <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+                <rect x="40" y="3" width="56" height="8" fill="currentColor" fill-opacity="0.14" />
+                <line x1="145" y1="0" x2="145" y2="14" class="sp-accent-line" stroke-width="2" />
+              </svg>
+              <div class="sp-range-meta"><span>0</span><span>目标 1.8–4.3</span><span>8.0</span></div>
+            </div>
+          </div>
+
+          <div class="sp-kpi-cell">
+            <div class="sp-kpi-top">
+              <div>
+                <div class="sp-kpi-label">均匀度 U0</div>
+                <div class="sp-kpi-sub">重点比 9.4 : 1</div>
+              </div>
+              <span class="sp-badge sp-badge--warn">WARN</span>
+            </div>
+            <div class="sp-kpi-val">0.09<span class="sp-unit">ratio</span></div>
+            <div class="sp-range-gauge">
+              <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="戏剧明暗对比区间">
+                <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+                <rect x="18" y="3" width="54" height="8" fill="currentColor" fill-opacity="0.14" />
+                <line x1="27" y1="0" x2="27" y2="14" class="sp-accent-line" stroke-width="2" />
+              </svg>
+              <div class="sp-range-meta"><span>0</span><span>层次对比</span><span>0.60</span></div>
+            </div>
+          </div>
+
+          <div class="sp-kpi-cell">
+            <div class="sp-kpi-top">
+              <div>
+                <div class="sp-kpi-label">功率密度 LPD</div>
+                <div class="sp-kpi-sub">113 W / 20.35 m²</div>
+              </div>
+              <span class="sp-badge sp-badge--pass">PASS</span>
+            </div>
+            <div class="sp-kpi-val">5.55<span class="sp-unit">W/m²</span></div>
+            <div class="sp-range-gauge">
+              <svg viewBox="0 0 180 14" width="100%" height="14" aria-label="GB 限值 8.0 W/m²">
+                <line x1="0" y1="7" x2="180" y2="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1" />
+                <rect x="0" y="3" width="120" height="8" fill="currentColor" fill-opacity="0.14" />
+                <line x1="83" y1="0" x2="83" y2="14" class="sp-accent-line" stroke-width="2" />
+              </svg>
+              <div class="sp-range-meta"><span>0</span><span>限值 ≤ 8.0</span><span>12.0</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: 结构分析与向量图解 -->
+    <section id="sec-02" class="sp-frame" data-frame="02" data-chapter="02. 空间分期" data-frame-title="方法论与空间分期图解">
+      <div class="sp-section-head sp-section-head--sticky" data-primitive="section-head-numbered@1.0">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">02</span>
+          <span class="sp-section-title">边界条件设定与分期界面图解</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>Methodology &amp; Datum Diagram</span>
+          <span>Inline SVG</span>
+        </div>
+      </div>
+
+      <div class="sp-grid-asymmetric">
+        <div class="sp-prose-stack" data-block-id="r2-prose">
+          <h2 class="sp-editorial-title">
+            先确立界面基准与反射边界，再展开场景工况比选。
+          </h2>
+          <p class="sp-prose">
+            在空间物理仿真与分期策划中，决定结论可信度的并非渲染精致程度，而是<strong>基础边界条件的透明记录</strong>。本节将空间立面划分为高、中、低三段组织，并明确 70.0 m 界面作为一期优先落地的完整闭合线。
+          </p>
+          <p class="sp-prose">
+            所有图表遵循高数据墨水比原则：去除冗余外框与内部重复标题，图号、标尺与说明统一由外层 <span class="mono">.sp-figure</span> 容器承载，以确保屏幕阅读与 A4 打印保持一致的排印节奏。
+          </p>
+        </div>
+
+        <figure class="sp-figure" data-block-id="r2-figure" data-primitive="staging-diagram@1.0">
+          <svg viewBox="0 0 540 300" width="100%" height="280" role="img" aria-label="三段空间组织与两阶段建设分期标尺">
+            <!-- Datum Lines -->
+            <line x1="16" y1="32" x2="524" y2="32" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+            <line x1="16" y1="100" x2="524" y2="100" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+            <line x1="16" y1="160" x2="524" y2="160" class="sp-accent-line" stroke-width="1.6" />
+            <line x1="16" y1="210" x2="524" y2="210" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+            <line x1="16" y1="272" x2="524" y2="272" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.2" />
+
+            <!-- Left Spatial Column -->
+            <rect x="16" y="32" width="124" height="68" fill="currentColor" fill-opacity="0.04" />
+            <rect x="16" y="100" width="124" height="110" fill="currentColor" fill-opacity="0.08" />
+            <rect x="16" y="210" width="124" height="62" fill="currentColor" fill-opacity="0.04" />
+
+            <text x="28" y="70" font-size="13" font-weight="500" fill="currentColor">高区总部单元</text>
+            <text x="28" y="158" font-size="13" font-weight="500" fill="currentColor">中区共享单元</text>
+            <text x="28" y="246" font-size="13" font-weight="500" fill="currentColor">低区公共裙房</text>
+
+            <!-- Center Massing -->
+            <rect x="228" y="32" width="90" height="240" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <rect x="212" y="84" width="28" height="36" fill="var(--surface-elevated)" stroke="currentColor" stroke-width="1" />
+            <rect x="304" y="170" width="42" height="102" fill="none" stroke="currentColor" stroke-width="1" />
+            <line x1="252" y1="32" x2="252" y2="272" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" />
+            <line x1="278" y1="32" x2="278" y2="272" stroke="currentColor" stroke-opacity="0.28" stroke-width="1" />
+
+            <!-- Elevation Tags -->
+            <text x="154" y="26" font-family="Noto Sans Mono, monospace" font-size="13" fill="currentColor" opacity="0.72">149.9 m</text>
+            <text x="154" y="94" font-family="Noto Sans Mono, monospace" font-size="13" fill="currentColor" opacity="0.72">100.0 m</text>
+            <text x="356" y="152" font-family="Noto Sans Mono, monospace" font-size="13" font-weight="500" class="sp-accent-text">70.0 m 分期线</text>
+            <text x="154" y="204" font-family="Noto Sans Mono, monospace" font-size="13" fill="currentColor" opacity="0.72">50.0 m</text>
+
+            <!-- Right Staging Column -->
+            <rect x="396" y="32" width="128" height="128" fill="currentColor" fill-opacity="0.04" />
+            <rect x="396" y="160" width="128" height="112" class="sp-accent-fill" fill-opacity="0.09" />
+            <text x="408" y="92" font-size="13" font-weight="500" fill="currentColor">阶段二 · 预留</text>
+            <text x="408" y="218" font-size="13" font-weight="500" class="sp-accent-text">阶段一 · 优先</text>
+          </svg>
+          <figcaption class="sp-caption">
+            <span>FIG 01 · 三段空间组织与 70 m 分期建设标尺示意</span>
+            <span class="mono">scale: schematic</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECTION 03: 纯横线双轨校核矩阵 -->
+    <section id="sec-03" class="sp-frame" data-frame="03" data-chapter="03. 合规校核" data-frame-title="双轨合规校核矩阵">
+      <div class="sp-section-head sp-section-head--sticky" data-primitive="section-head-numbered@1.0">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">03</span>
+          <span class="sp-section-title">双轨规范与设计目标校核矩阵</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>Dual-Track Compliance Matrix</span>
+          <span>Zero-Vertical-Rule Table</span>
+        </div>
+      </div>
+
+      <div class="sp-table-wrap" data-block-id="r3-table">
+        <table class="sp-table" data-primitive="table-horizontal@1.0">
+          <thead>
+            <tr>
+              <th>规范依据</th>
+              <th>校核指标</th>
+              <th class="num">目标限值</th>
+              <th class="num">当前计算值</th>
+              <th>判定</th>
+              <th>工程说明与处置建议</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sp-rowgroup">
+              <td colspan="6">TRACK A · 体验与空间氛围目标（JIS Z 9125 / IEIJ）</td>
+            </tr>
+            <tr>
+              <td>IEIJ · 休闲空间</td>
+              <td>心理照度指数 Feu</td>
+              <td class="num">1.80 – 4.30</td>
+              <td class="num">6.45</td>
+              <td><span class="sp-badge sp-badge--fail">FAIL</span></td>
+              <td>全亮工况偏亮；切换至默认品鉴场景（C1 35%）即可回落至 3.40</td>
+            </tr>
+            <tr>
+              <td>AIJ · 视觉对比</td>
+              <td>重点与环境照度比</td>
+              <td class="num">≥ 8.0 : 1</td>
+              <td class="num">9.4 : 1</td>
+              <td><span class="sp-badge sp-badge--pass">PASS</span></td>
+              <td>窄光束射灯主导桌面焦点，满足暗调层次要求</td>
+            </tr>
+            <tr class="sp-rowgroup">
+              <td colspan="6">TRACK B · 强制节能与视觉卫生底线（GB/T 50034-2024 &amp; GB 55015-2021）</td>
+            </tr>
+            <tr>
+              <td>GB 55015-2021</td>
+              <td>照明功率密度 LPD</td>
+              <td class="num">≤ 8.00 W/m²</td>
+              <td class="num">5.55 W/m²</td>
+              <td><span class="sp-badge sp-badge--pass">PASS</span></td>
+              <td>全部 5 回路满载仍低于现行限值 30.6%</td>
+            </tr>
+            <tr>
+              <td>GB/T 50034-2024</td>
+              <td>统一眩光值 UGR</td>
+              <td class="num">≤ 22.0</td>
+              <td class="num">18.6</td>
+              <td><span class="sp-badge sp-badge--warn">CHECK</span></td>
+              <td>深化阶段需结合实测灯具 IES 与现场深防眩遮光角复算</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 04: 认知分层与证据脚标 -->
+    <section id="sec-04" class="sp-frame" data-frame="04" data-chapter="04. 判断与边界" data-frame-title="认知判断与解释边界">
+      <div class="sp-section-head sp-section-head--sticky" data-primitive="section-head-numbered@1.0">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">04</span>
+          <span class="sp-section-title">设计判断、解释边界与证据溯源</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>Epistemic Split &amp; Traceability</span>
+          <span class="sp-stamp">边界声明</span>
+        </div>
+      </div>
+
+      <div class="sp-stack-md">
+        <div class="sp-epistemic-split" data-block-id="r4-epistemic" data-primitive="epistemic-split@1.0">
+          <div class="sp-epistemic-col">
+            <div class="sp-epistemic-label">开发 / 设计判断</div>
+            <div class="sp-epistemic-text">
+              本案无需缩减既有硬装回路配置；通过将“品鉴预设”固化为默认开机工况，即可在不牺牲清洁与验收照度的前提下，同步达成低能耗与暗调私密体验。
+            </div>
+          </div>
+          <div class="sp-epistemic-col">
+            <div class="sp-epistemic-label">解释边界 / 置信声明</div>
+            <div class="sp-epistemic-text">
+              全部物理数值基于当前图纸底图与 <span class="mono">Radiance L3</span>（<span class="mono">-ab 3</span>）预设材质反射率计算，现场存在 <span class="mono">±15–20%</span> 综合误差，不作为竣工照度验收承诺。
+            </div>
+          </div>
+        </div>
+
+        <footer class="sp-evidence-foot" data-block-id="r4-evidence">
+          <span>依据：PRJ-2026-RPT01 · run_20261202_101404 · 闭合偏差 0.11%</span>
+          <span>非施工实施依据 · 仅作阶段研究与决策参考</span>
+        </footer>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../../03-workbench/review-overlay.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var navLinks = Array.prototype.slice.call(document.querySelectorAll(".sp-topbar-nav-item"));
+      navLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          navLinks.forEach(function (l) { l.classList.remove("is-active"); });
+          link.classList.add("is-active");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

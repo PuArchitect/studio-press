@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-archetype="brief" data-vocab="mono-grid" data-accent="mono" data-status-style="dot" data-radius="sharp" data-view="final">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studio Press — 商务文书与工作联系函原型（Brief Starter v1.0）</title>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var ds = document.documentElement.dataset;
+      ["vocab", "accent", "radius", "view", "archetype"].forEach(function (k) {
+        var v = p.get(k);
+        if (v) ds[k] = v;
+      });
+      var ac = p.get("accentColor");
+      if (ac) {
+        var hex = ac.charAt(0) === "#" ? ac : "#" + ac;
+        if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+          document.documentElement.style.setProperty("--accent-custom", hex);
+        }
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../../01-vocabularies/_base.css" />
+  <link rel="stylesheet" href="../../01-vocabularies/mono-grid/theme.css" />
+  <link rel="stylesheet" href="../../01-vocabularies/stone-editorial/theme.css" />
+  <style>
+    @layer archetype {
+      strong, b {
+        font-weight: var(--fw-medium);
+      }
+
+      :root[data-archetype="brief"] .sp-page {
+        max-width: 820px;
+        padding-top: var(--sp-7);
+        padding-bottom: var(--sp-9);
+      }
+
+      /* Letterhead & Metadata Grid */
+      .sp-brief-head {
+        border-top: var(--rule-strong) solid var(--ink-primary);
+        padding-top: var(--sp-5);
+        padding-bottom: var(--sp-5);
+        border-bottom: var(--rule-thin) solid var(--ink-primary);
+      }
+
+      .sp-brief-head-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--sp-4);
+      }
+
+      .sp-brief-serial {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: var(--ink-muted);
+        margin-top: 6px;
+        text-align: right;
+      }
+
+      .sp-brief-title {
+        margin-top: var(--sp-4);
+        font-family: var(--font-editorial-title);
+        font-size: var(--fs-h2);
+        font-weight: var(--fw-light);
+        line-height: 1.3;
+        letter-spacing: var(--ls-heading);
+        color: var(--ink-primary);
+      }
+
+      :root[data-vocab="stone-editorial"] .sp-brief-title {
+        font-weight: var(--fw-regular);
+      }
+
+      .sp-brief-meta {
+        margin-top: var(--sp-5);
+        border-top: var(--rule-thin) solid var(--hairline);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sp-brief-meta-row {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: var(--sp-3);
+        padding: 10px 0;
+        border-bottom: var(--rule-thin) solid var(--hairline-soft);
+        font-size: var(--fs-sm);
+      }
+
+      .sp-brief-meta-row:nth-child(odd) {
+        padding-right: var(--sp-5);
+      }
+
+      .sp-brief-meta-row:nth-child(even) {
+        padding-left: var(--sp-5);
+      }
+
+      .sp-brief-meta-k {
+        font-size: var(--fs-micro);
+        font-weight: var(--fw-medium);
+        color: var(--ink-muted);
+        letter-spacing: var(--ls-micro);
+      }
+
+      .sp-brief-meta-v {
+        color: var(--ink-primary);
+      }
+
+      /* Brief Sections */
+      .sp-brief-section {
+        padding-block: var(--sp-6);
+        border-bottom: var(--rule-thin) solid var(--hairline-soft);
+      }
+
+      .sp-brief-section:last-of-type {
+        border-bottom: none;
+      }
+
+      .sp-brief-lead {
+        font-size: var(--fs-body);
+        line-height: 1.68;
+        color: var(--ink-secondary);
+      }
+
+      /* Numbered Action Items */
+      .sp-action-list {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .sp-action-item {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        gap: var(--sp-4);
+        padding-block: var(--sp-4);
+        border-bottom: var(--rule-thin) solid var(--hairline-soft);
+      }
+
+      .sp-action-item:last-child {
+        border-bottom: none;
+      }
+
+      .sp-action-num {
+        font-family: var(--font-mono);
+        font-size: var(--fs-body);
+        font-weight: var(--fw-medium);
+        color: var(--accent-rule);
+      }
+
+      .sp-action-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--sp-2);
+        margin-bottom: 6px;
+      }
+
+      .sp-action-title {
+        font-size: var(--fs-body);
+        font-weight: var(--fw-medium);
+        color: var(--ink-primary);
+      }
+
+      .sp-action-meta {
+        font-family: var(--font-mono);
+        font-size: var(--fs-micro);
+        color: var(--ink-muted);
+      }
+
+      .sp-action-body {
+        font-size: var(--fs-sm);
+        line-height: 1.68;
+        color: var(--ink-secondary);
+      }
+
+      /* Inline Fast-Track Gap Callout (Visible on Final & Highlighted in Wireframe) */
+      .sp-inline-gap {
+        margin-top: var(--sp-3);
+        padding: 8px 12px;
+        border: var(--rule-thin) solid var(--sem-warn-bd);
+        border-left: var(--rule-strong) solid var(--flag-gap);
+        background: var(--sem-warn-bg);
+        color: var(--sem-warn-fg);
+        font-size: var(--fs-micro);
+        line-height: 1.55;
+      }
+
+      .sp-inline-gap-tag {
+        font-family: var(--font-mono);
+        font-weight: var(--fw-medium);
+        margin-right: 8px;
+      }
+
+      /* Signoff / Receipt Grid */
+      .sp-signoff-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--sp-6);
+        padding-top: var(--sp-4);
+      }
+
+      .sp-signoff-box {
+        border-top: var(--rule-thin) solid var(--ink-primary);
+        padding-top: var(--sp-4);
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-4);
+      }
+
+      .sp-signoff-role {
+        font-size: var(--fs-micro);
+        font-weight: var(--fw-medium);
+        letter-spacing: var(--ls-micro);
+        color: var(--ink-muted);
+      }
+
+      .sp-signoff-line {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding-bottom: 6px;
+        border-bottom: var(--rule-thin) solid var(--hairline);
+        font-size: var(--fs-sm);
+        color: var(--ink-secondary);
+        min-height: 36px;
+      }
+
+      .sp-brief-disclaimer {
+        margin-top: var(--sp-6);
+        padding: var(--sp-4);
+        background: var(--surface-subtle);
+        border-top: var(--rule-thin) solid var(--hairline);
+        border-bottom: var(--rule-thin) solid var(--hairline);
+        font-size: var(--fs-micro);
+        line-height: 1.6;
+        color: var(--ink-muted);
+      }
+
+      @media screen and (max-width: 720px) {
+        .sp-brief-meta,
+        .sp-signoff-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .sp-brief-meta-row:nth-child(odd),
+        .sp-brief-meta-row:nth-child(even) {
+          padding-inline: 0;
+        }
+      }
+    }
+
+    @layer print {
+      @page {
+        size: A4 portrait;
+        margin: 16mm 15mm 18mm 15mm;
+      }
+
+      @media print {
+        :root[data-archetype="brief"] .sp-page {
+          max-width: none;
+          padding: 0;
+        }
+
+        .sp-brief-head,
+        .sp-action-item,
+        .sp-signoff-grid,
+        .sp-brief-disclaimer {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="sp-page">
+
+    <!-- 函件抬头与元数据网格 -->
+    <header class="sp-brief-head" data-frame="01" data-chapter="01. 抬头信息" data-frame-title="联系函抬头与元数据" data-block-id="b1-letterhead" data-primitive="brief-letterhead@1.0">
+      <div class="sp-brief-head-top">
+        <div>
+          <div class="sp-eyebrow">WORK MEMORANDUM · 工作联系函</div>
+          <h1 class="sp-brief-title">关于阶段方案口径确认与深化输入条件移交的联系函</h1>
+        </div>
+        <div>
+          <span class="sp-stamp">快车道文书 · 内部核对</span>
+          <div class="sp-brief-serial">NO. SP-MEMO-2026-014</div>
+        </div>
+      </div>
+
+      <div class="sp-brief-meta">
+        <div class="sp-brief-meta-row">
+          <span class="sp-brief-meta-k">致（收件）</span>
+          <span class="sp-brief-meta-v">项目业主工程管理部 / 室内总包团队</span>
+        </div>
+        <div class="sp-brief-meta-row">
+          <span class="sp-brief-meta-k">自（发文）</span>
+          <span class="sp-brief-meta-v">空间策划与光环境专项顾问组</span>
+        </div>
+        <div class="sp-brief-meta-row">
+          <span class="sp-brief-meta-k">项目名称</span>
+          <span class="sp-brief-meta-v">首开区更新改造项目（阶段二）</span>
+        </div>
+        <div class="sp-brief-meta-row">
+          <span class="sp-brief-meta-k">发文日期</span>
+          <span class="sp-brief-meta-v mono">2026-12-04</span>
+        </div>
+        <div class="sp-brief-meta-row">
+          <span class="sp-brief-meta-k">关联依据</span>
+          <span class="sp-brief-meta-v mono">方案汇报 V05 · 纪要 <span style="white-space: nowrap;">M2026-1128</span></span>
+        </div>
+        <div class="sp-brief-meta-row">
+          <span class="sp-brief-meta-k">建议回执</span>
+          <span class="sp-brief-meta-v mono"><span style="white-space: nowrap;">2026-12-09</span> 18:00 前</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 事由引言 -->
+    <section class="sp-brief-section" data-frame="02" data-chapter="02. 发文事由" data-frame-title="发文事由与行动事项">
+      <p class="sp-brief-lead" data-block-id="b2-intro">
+        为保证下阶段深化图纸与样板段打样按期推进，现就前期方案评审遗留的三项专业界面口径及待补资料汇总如下。请各相关方于回执时限前逐项确认或补发底图，避免后续施工图阶段反复返工。
+      </p>
+
+      <div class="sp-section-head" style="margin-top: 28px;" data-primitive="section-head-numbered@1.0">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">01</span>
+          <span class="sp-section-title">核心对接事项与行动要求</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>Action Items</span>
+          <span class="mono">3 ITEMS</span>
+        </div>
+      </div>
+
+      <div class="sp-action-list" data-block-id="b2-actions">
+        <article class="sp-action-item">
+          <div class="sp-action-num">01</div>
+          <div>
+            <div class="sp-action-head">
+              <span class="sp-action-title">确认默认调光场景与控制面板分区</span>
+              <span class="sp-action-meta">责任方：业主运营组 · 截止 12-09</span>
+            </div>
+            <p class="sp-action-body">
+              依据物理仿真复核结果，建议将“品鉴预设（C1 灯槽 35%）”设为日常默认开机状态，“迎宾全亮”与“清洁验收”纳入独立场景按键，以兼顾暗调氛围体验与物业巡检要求。
+            </p>
+          </div>
+        </article>
+
+        <article class="sp-action-item" data-block-id="b2-action-gap">
+          <div class="sp-action-num">02</div>
+          <div>
+            <div class="sp-action-head">
+              <span class="sp-action-title">补发地下夹层机电管综净高与吊顶留槽底图</span>
+              <span class="sp-action-meta">责任方：机电深化方 · 截止 12-08</span>
+            </div>
+            <p class="sp-action-body">
+              目前点位布灯暂按净空 2.85 m 及灯槽预留深度 120 mm 估算；若风管局部下返超过 90 mm，将直接影响 C1 连续洗墙光效，需依据最新机电综合图完成碰撞复核。
+            </p>
+            <div class="sp-inline-gap"
+                 data-flag="gap"
+                 data-flag-label="缺口 GAP"
+                 data-flag-note="待业主工程部补发 B2 机电管综最终标高 CAD 底图（版本 ≥ V3.2）后消除本提示">
+              <span class="sp-inline-gap-tag">[待补缺口 GAP]</span>
+              当前缺少 B2 机电管综最新标高底图（版本需 ≥ V3.2），净空与灯槽尺寸暂按前期提资口径计入。
+            </div>
+          </div>
+        </article>
+
+        <article class="sp-action-item">
+          <div class="sp-action-num">03</div>
+          <div>
+            <div class="sp-action-head">
+              <span class="sp-action-title">安排饰面主材小样与灯具实测光斑核样</span>
+              <span class="sp-action-meta">责任方：室内总包 · 截止 12-11</span>
+            </div>
+            <p class="sp-action-body">
+              请在样板间封样前提供 M2 岩板与 M4 橡木饰面 300×300 mm 实体样板各 1 块，用于现场校验色温显色表现（2700K / Ra≥90）及表面镜面反射控制。
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 确认反馈表 -->
+    <section class="sp-brief-section" data-frame="03" data-chapter="03. 签字回执" data-frame-title="待确认事项与签字回执">
+      <div class="sp-section-head" data-primitive="section-head-numbered@1.0">
+        <div class="sp-section-head-main">
+          <span class="sp-section-idx">02</span>
+          <span class="sp-section-title">待确认口径汇总表</span>
+        </div>
+        <div class="sp-section-aside">
+          <span>Confirmation Matrix</span>
+        </div>
+      </div>
+
+      <div class="sp-table-wrap" data-block-id="b3-table">
+        <table class="sp-table" data-primitive="table-horizontal@1.0">
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>确认事项</th>
+              <th>我方建议口径</th>
+              <th>牵头方</th>
+              <th>当前状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">C-01</td>
+              <td>日常默认开机场景</td>
+              <td>品鉴模式（Feu ≈ 3.40）</td>
+              <td>业主运营组</td>
+              <td><span class="sp-badge sp-badge--info">待签认</span></td>
+            </tr>
+            <tr>
+              <td class="mono">C-02</td>
+              <td>吊顶灯槽净深与管综标高</td>
+              <td>净深 ≥ 120 mm，无风管遮挡</td>
+              <td>机电深化方</td>
+              <td><span class="sp-badge sp-badge--warn">待补图</span></td>
+            </tr>
+            <tr>
+              <td class="mono">C-03</td>
+              <td>M2 / M4 主材饰面打样复测</td>
+              <td>2700K 实测显色与低眩光核验</td>
+              <td>室内总包</td>
+              <td><span class="sp-badge sp-badge--pass">已排期</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 签字回执栏 -->
+      <div class="sp-signoff-grid" data-block-id="b3-signoff" data-primitive="brief-signoff@1.0">
+        <div class="sp-signoff-box">
+          <div class="sp-signoff-role">发文方 · 项目负责确认</div>
+          <div class="sp-signoff-line"><span>签字 / 经办</span><span class="mono">＿＿＿＿＿＿＿＿</span></div>
+          <div class="sp-signoff-line"><span>日期</span><span class="mono">2026 / 12 / 04</span></div>
+        </div>
+        <div class="sp-signoff-box">
+          <div class="sp-signoff-role">收件方 · 口径回执确认</div>
+          <div class="sp-signoff-line"><span>签字 / 意见</span><span class="mono">＿＿＿＿＿＿＿＿</span></div>
+          <div class="sp-signoff-line"><span>日期</span><span class="mono">2026 / 12 / ＿＿</span></div>
+        </div>
+      </div>
+
+      <div class="sp-brief-disclaimer" data-block-id="b3-disclaimer">
+        <strong>非实施与责任边界声明</strong>：本工作联系函仅用于项目阶段条件对接、技术口径记录与工作协调，不构成正式施工图出图指令、设计变更签证或工程价款结算依据；涉及结构安全与消防强条事项以原设计院盖章图纸为准。
+      </div>
+
+      <footer class="sp-evidence-foot">
+        <span>附件清单：ATT-01 调光预设表 · ATT-02 样板封样核验清单</span>
+        <span>STUDIO PRESS · BRIEF-STARTER@1.0</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <script src="../../03-workbench/review-overlay.js"></script>
+</body>
+</html>
